@@ -23,16 +23,16 @@ Consolidating `robot-system` (v1.3.1) · `robot-blender` · `robot-body` into on
 
 <table align="center">
   <tr>
-    <td align="center"><img src="robot-blender/WDH1_render.png" width="420" alt="WDH1 Wheeled Humanoid Render" /></td>
-    <td align="center"><img src="robot-blender/WDH1_view_section.png" width="420" alt="WDH1 Internal Cross-Section" /></td>
+    <td align="center"><img src="docs/assets/WDH1_render.png" width="420" alt="WDH1 Wheeled Humanoid Render" /></td>
+    <td align="center"><img src="docs/assets/WDH1_view_section.png" width="420" alt="WDH1 Internal Cross-Section" /></td>
   </tr>
   <tr>
     <td align="center"><sub><b>WDH1 Wheeled Humanoid</b><br/>Translucent shell showing actuators, springs &amp; electronics</sub></td>
     <td align="center"><sub><b>Internal Cross-Section</b><br/>Wiring harness, battery pack, linear rail &amp; suspension</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="robot-blender/WDH1_view_front.png" width="420" alt="WDH1 Front View" /></td>
-    <td align="center"><img src="robot-blender/WDH1_view_side.png" width="420" alt="WDH1 Side View" /></td>
+    <td align="center"><img src="docs/assets/WDH1_view_front.png" width="420" alt="WDH1 Front View" /></td>
+    <td align="center"><img src="docs/assets/WDH1_view_side.png" width="420" alt="WDH1 Side View" /></td>
   </tr>
   <tr>
     <td align="center"><sub><b>Front Orthographic View</b><br/>Symmetric dual arms, chest display &amp; LiDAR base</sub></td>
