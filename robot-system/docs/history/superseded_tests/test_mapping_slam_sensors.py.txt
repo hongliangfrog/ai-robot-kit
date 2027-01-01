@@ -1,0 +1,262 @@
+"""SLAM 与多传感器（docs/slam-sensor-plan.md）：ICP、位姿图、回环、SLAM 会话、IMU、时间同步、健康、标定。合成数据。
+
+已停用：本文件针对早期的平行方案（slam-sensor-plan.md，API 如 PlanarPreintegrator / ClockModel / LoopConfig），
+现行实现按 slam-sensors-plan.md 落地，接口不同，覆盖由 test_mapping_slam_stack.py 负责。保留文件以便对照，不再运行。
+"""
+
+from __future__ import annotations
+
+import math
+import unittest
+
+import numpy as np
+
+raise unittest.SkipTest("早期平行方案的测试，API 已被现行实现取代（见 test_mapping_slam_stack.py）")
+
+
+def room_scan(pose: tuple[float, float, float], n: int = 360, size: tuple[float, float] = (8.0, 6.0),
+              box: tuple[float, float, float, float] | None = (5.0, 1.0, 5.6, 1.8), noise: float = 0.0,
+              seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """矩形房间（原点在左下角）+ 一个方柱，射线求交得到激光扫描（机体系角度）。"""
+    rng = np.random.default_rng(seed)
+    x0, y0, th = pose
+    angles = np.linspace(-math.pi, math.pi, n, endpoint=False)
+    segs = [((0, 0), (size[0], 0)), ((size[0], 0), size), (size, (0, size[1])), ((0, size[1]), (0, 0))]
+    if box is not None:
+        bx0, by0, bx1, by1 = box
+        segs += [((bx0, by0), (bx1, by0)), ((bx1, by0), (bx1, by1)), ((bx1, by1), (bx0, by1)), ((bx0, by1), (bx0, by0))]
+    ranges = np.full(n, np.inf)
+    for k, a in enumerate(angles):
+        dx, dy = math.cos(a + th), math.sin(a + th)
+        for (ax, ay), (bx, by) in segs:
+            ex, ey = bx - ax, by - ay
+            den = dx * ey - dy * ex
+            if abs(den) < 1e-12:
+                continue
+            t = ((ax - x0) * ey - (ay - y0) * ex) / den
+            u = ((ax - x0) * dy - (ay - y0) * dx) / den
+            if t > 0 and 0 <= u <= 1:
+                ranges[k] = min(ranges[k], t)
+    return angles, ranges + (rng.normal(0, noise, n) if noise else 0.0)
+
+
+class IcpTest(unittest.TestCase):
+    def test_recovers_offset(self) -> None:
+        from emb_mapping.icp import icp, scan_to_points, se2
+
+        a1, r1 = room_scan((3.0, 3.0, 0.0))
+        a2, r2 = room_scan((3.2, 2.9, 0.1))
+        ref, src = scan_to_points(a1, r1), scan_to_points(a2, r2)
+        r = icp(src, ref, se2(0.15, -0.05, 0.05))
+        x, y, th = r.xyt
+        self.assertTrue(r.converged)
+        self.assertAlmostEqual(x, 0.2, delta=0.02)
+        self.assertAlmostEqual(y, -0.1, delta=0.02)
+        self.assertAlmostEqual(th, 0.1, delta=0.01)
+        self.assertGreater(r.inlier_ratio, 0.8)
+        self.assertEqual(r.cov.shape, (3, 3))
+
+
+class PoseGraphTest(unittest.TestCase):
+    def test_jacobian_matches_numeric(self) -> None:
+        from emb_mapping.pose_graph import PoseGraph
+
+        g = PoseGraph()
+        g.add_node([0.3, -0.2, 0.4])
+        g.add_node([1.1, 0.5, -0.3])
+        e = g.add_edge(0, 1, [0.7, 0.4, -0.6])
+        err, A, B = g._error_jac(e)
+        eps = 1e-6
+        for k in range(3):
+            for node, J in ((0, A), (1, B)):
+                g.nodes[node][k] += eps
+                e2, _, _ = g._error_jac(e)
+                g.nodes[node][k] -= eps
+                np.testing.assert_allclose((e2 - err) / eps, J[:, k], atol=1e-4)
+
+    def test_loop_closure_fixes_drift_and_outlier_pruned(self) -> None:
+        from emb_mapping.pose_graph import PoseGraph, relative
+
+        # 真值：边长 2 m 的正方形 8 个节点；里程计每段加偏航误差
+        truth = [np.array(v) for v in ([0, 0, 0], [2, 0, math.pi / 2], [2, 2, math.pi], [0, 2, -math.pi / 2])]
+        truth = truth + [truth[0]]
+        g = PoseGraph()
+        x = np.zeros(3)
+        g.add_node(x)
+        for i in range(1, len(truth)):
+            z = relative(truth[i - 1], truth[i]) + np.array([0.02, 0.0, 0.05])      # 漂移
+            c, s = math.cos(x[2]), math.sin(x[2])
+            x = np.array([x[0] + c * z[0] - s * z[1], x[1] + s * z[0] + c * z[1], x[2] + z[2]])
+            g.add_node(x)
+            g.add_edge(i - 1, i, z, np.diag([100, 100, 400]))
+        end_err0 = float(np.linalg.norm(g.nodes[-1][:2]))
+        g.add_edge(0, len(truth) - 1, [0, 0, 0], np.diag([1000, 1000, 4000]), "loop")      # 真回环
+        g.add_edge(1, 3, [5.0, 5.0, 1.0], np.diag([1000, 1000, 4000]), "loop")              # 错误回环
+        g.optimize(robust="cauchy", delta=2.0)
+        bad = g.prune_outliers()
+        g.optimize()
+        self.assertIn(len(g.edges) - 1, bad)
+        self.assertLess(float(np.linalg.norm(g.nodes[-1][:2])), end_err0 / 3)
+
+
+class LoopAndSlamTest(unittest.TestCase):
+    def test_descriptor_rotation_invariance(self) -> None:
+        from emb_mapping.icp import scan_to_points
+        from emb_mapping.loop_closure import desc_distance, descriptor
+
+        a, r = room_scan((3.0, 3.0, 0.0))
+        b, r2 = room_scan((3.0, 3.0, 0.6))
+        d1, d2 = descriptor(scan_to_points(a, r)), descriptor(scan_to_points(b, r2))
+        dist, shift = desc_distance(d1, d2)
+        self.assertLess(dist, 0.2)
+        self.assertNotEqual(shift, 0)
+
+    def test_slam_session_square_loop(self) -> None:
+        from emb_mapping.loop_closure import LoopConfig
+        from emb_mapping.slam2d import SlamConfig, SlamSession, map_sharpness
+
+        # 绕房间走一圈回到起点；里程计有航向漂移
+        waypoints = [(2.0 + 0.1 * k, 2.0, 0.0) for k in range(30)] + \
+                    [(5.0, 2.0 + 0.1 * k, math.pi / 2) for k in range(20)] + \
+                    [(5.0 - 0.1 * k, 4.0, math.pi) for k in range(30)] + \
+                    [(2.0, 4.0 - 0.1 * k, -math.pi / 2) for k in range(21)]
+        cfg = SlamConfig(loop=LoopConfig(exclude_recent=15, max_travel_gap_m=1.5), kf_dist_m=0.3)
+        s = SlamSession(cfg)
+        drift = 0.0
+        prev = waypoints[0]
+        odom = np.array(prev)
+        for k, wp in enumerate(waypoints):
+            if k:
+                d = np.array(wp) - np.array(prev)
+                drift += 0.002
+                c, sn = math.cos(drift), math.sin(drift)
+                odom = odom + np.array([c * d[0] - sn * d[1], sn * d[0] + c * d[1], d[2]])
+            a, r = room_scan(wp, noise=0.005, seed=k)
+            s.add_scan(k * 0.1, odom - np.array(waypoints[0]), a, r)
+            prev = wp
+        s.finish()
+        _, poses = s.trajectory()
+        self.assertGreater(len(s.kfs), 10)
+        end = poses[-1][:2] + np.array(waypoints[0][:2])
+        self.assertLess(float(np.linalg.norm(end - np.array(waypoints[-1][:2]))), 0.15)
+        grid = s.rebuild_map((-3.0, -3.0, 7.0, 5.0), 0.05)
+        self.assertGreater(map_sharpness(grid), 0.3)
+
+
+class ImuTest(unittest.TestCase):
+    def test_preintegration_and_bias_correction(self) -> None:
+        from emb_mapping.imu import PlanarPreintegrator
+
+        p = PlanarPreintegrator(gyro_bias=0.0)
+        for _ in range(100):
+            p.integrate(0.5 + 0.02, np.zeros(2), 0.01)       # 真实 0.5 rad/s，陀螺偏置 0.02
+        self.assertAlmostEqual(p.dtheta, 0.52, delta=1e-9)
+        th, _, _ = p.corrected(0.02)
+        self.assertAlmostEqual(th, 0.5, delta=1e-9)
+        p.reset()
+        for _ in range(100):
+            p.integrate(0.0, np.array([1.0, 0.0]), 0.01)
+        self.assertAlmostEqual(float(p.dp[0]), 0.5, delta=0.01)
+        self.assertTrue(np.all(np.linalg.eigvalsh(p.cov) >= -1e-12))
+
+    def test_zupt_and_bias(self) -> None:
+        from emb_mapping.imu import G, GyroBiasEstimator, ZeroVelocityDetector
+
+        z = ZeroVelocityDetector(min_s=0.2)
+        est = GyroBiasEstimator()
+        still = False
+        for k in range(50):
+            still = z.update(k * 0.01, np.array([0, 0, G]), np.array([0.003, -0.002, 0.01]))
+            est.update(np.array([0.003, -0.002, 0.01]), still)
+        self.assertTrue(still)
+        np.testing.assert_allclose(est.bias, [0.003, -0.002, 0.01], atol=1e-6)
+        self.assertFalse(z.update(1.0, np.array([2.0, 0, G]), np.zeros(3)))
+
+
+class TimeSyncTest(unittest.TestCase):
+    def test_delay_estimation_and_alignment(self) -> None:
+        from emb_mapping.time_sync import StreamBuffer, Synchronizer, estimate_delay
+
+        t = np.arange(0, 20, 0.005)
+        sig = np.sin(2 * math.pi * 0.7 * t) + 0.5 * np.sin(2 * math.pi * 2.3 * t)
+        tb = np.arange(0, 20, 0.02)
+        b = np.interp(tb - 0.037, t, sig)                      # b 晚 37 ms
+        lag, corr = estimate_delay(t, sig, tb, b)
+        self.assertAlmostEqual(lag, 0.037, delta=0.004)
+        self.assertGreater(corr, 0.9)
+        s = StreamBuffer("odom", delay_s=0.0)
+        for k in range(10):
+            s.push(k * 0.1, [k * 1.0])
+        np.testing.assert_allclose(s.at(0.25), [2.5])
+        self.assertIsNone(s.at(5.0))
+        yaw = StreamBuffer("yaw", angular=True)
+        yaw.push(0.0, [math.pi - 0.1])
+        yaw.push(0.1, [-math.pi + 0.1])
+        self.assertAlmostEqual(abs(float(yaw.at(0.05, 0.1)[0])), math.pi, delta=1e-6)
+        sync = Synchronizer({"odom": s})
+        self.assertIsNone(sync.align(9.0))
+        self.assertEqual(sync.dropped["odom"], 1)
+
+    def test_clock_model(self) -> None:
+        from emb_mapping.time_sync import ClockModel
+
+        rng = np.random.default_rng(0)
+        m = ClockModel()
+        for k in range(300):
+            dev = k * 0.01
+            m.observe(dev, 5.0 + dev * (1 + 50e-6) + abs(rng.normal(0, 0.003)))
+        self.assertAlmostEqual(m.drift, 50e-6, delta=30e-6)
+        self.assertAlmostEqual(m.to_host(1.0), 5.0 + 1.00005, delta=0.003)
+
+
+class SensorHealthTest(unittest.TestCase):
+    def test_rate_frozen_stale(self) -> None:
+        from emb_mapping.sensor_health import HealthConfig, SensorHealthMonitor
+
+        now = [0.0]
+        mon = SensorHealthMonitor()
+        lidar = mon.add("lidar", HealthConfig(expected_hz=10.0, frozen_n=5), clock=lambda: now[0])
+        for k in range(20):
+            now[0] = k * 0.25                                   # 4 Hz（应为 10 Hz）
+            lidar.push(now[0], np.ones(10))                     # 每帧一样 → 卡死
+        msgs = [i["message"] for i in mon.check()]
+        self.assertTrue(any("频率" in m for m in msgs))
+        self.assertTrue(any("完全相同" in m for m in msgs))
+        now[0] += 5.0
+        self.assertTrue(any(i["severity"] == "critical" and "没有新数据" in i["message"] for i in mon.check()))
+
+
+class CalibrationTest(unittest.TestCase):
+    def test_allan_white_noise(self) -> None:
+        from emb_mapping.sensor_calibration import allan_deviation, allan_params
+
+        rng = np.random.default_rng(0)
+        rate, N = 100.0, 0.01
+        x = rng.normal(0, N * math.sqrt(rate), 200_000)          # 白噪声：σ(τ) = N/√τ
+        t, s = allan_deviation(x, rate)
+        i = int(np.argmin(np.abs(t - 1.0)))
+        self.assertAlmostEqual(float(s[i]), N, delta=0.2 * N)
+        self.assertAlmostEqual(allan_params(t, s)["random_walk"], N, delta=0.3 * N)
+
+    def test_camera_lidar_and_odom_scale(self) -> None:
+        from emb_mapping.sensor_calibration import camera_lidar_extrinsic, odom_scale
+
+        rng = np.random.default_rng(1)
+        pc = rng.uniform(-1, 1, (8, 3)) + np.array([0, 0, 2])
+        th = 0.3
+        R = np.array([[math.cos(th), -math.sin(th), 0], [math.sin(th), math.cos(th), 0], [0, 0, 1]])
+        pl = pc @ R.T + np.array([0.1, -0.05, 0.2])
+        r = camera_lidar_extrinsic(pc, pl)
+        np.testing.assert_allclose(np.asarray(r["T_lidar_cam"])[:3, :3], R, atol=1e-6)
+        self.assertLess(r["rms_m"], 1e-6)
+        with self.assertRaises(ValueError):
+            camera_lidar_extrinsic(np.zeros((3, 3)), np.zeros((3, 3)))
+        o = [(1.0, 0.5), (2.0, -0.3), (1.5, 1.0), (0.5, 0.2)]
+        ref = [(d * 1.03, a * 0.97) for d, a in o]
+        s = odom_scale(o, ref)
+        self.assertAlmostEqual(s["linear_scale"], 1.03, delta=1e-9)
+        self.assertAlmostEqual(s["angular_scale"], 0.97, delta=1e-9)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,17 @@
+# 三关节仿真臂 + 合成相机（无物理引擎，CI 可运行）。
+type: assembly
+arms:
+  main:
+    type: sim_arm
+    num_joints: 3
+    lower_rad: [-3.0, -1.8, -2.4]
+    upper_rad: [3.0, 1.8, 2.4]
+    max_velocity_rad_s: 2.0
+    time_constant_s: 0.05
+cameras:
+  wrist:
+    type: sim_camera
+    width: 64
+    height: 48
+safety:
+  main: sim_arm3

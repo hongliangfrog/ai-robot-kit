@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "description": "仿真 SO-101 安全配置（运动学场景与 MuJoCo 场景共用）。限位比设备硬限位内缩 0.05 rad。",
+  "joint_limits": {
+    "lower_rad": [-2.0, -1.8, -1.6, -1.8, -2.8, 0.0],
+    "upper_rad": [2.0, 1.8, 1.6, 1.8, 2.8, 1.2],
+    "margin_rad": 0.02
+  },
+  "velocity_limits": {
+    "max_rad_s": [2.0, 2.0, 2.0, 2.0, 2.5, 3.0]
+  }
+}

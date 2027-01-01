@@ -1,0 +1,25 @@
+[project]
+name = "emb-eval"
+version = "1.3.1"
+description = "横向：评测协议、执行（走统一控制循环）、Wilson 区间统计、报告、回归对比"
+requires-python = ">=3.10"
+dependencies = [
+  "emb-core",
+  "emb-hal",
+  "emb-safety",
+  "emb-policies",
+  "emb-skills",
+  "emb-data",
+  "numpy>=1.24,<3",
+]
+
+[project.optional-dependencies]
+# 官方基准桥接（PushT / ALOHA）；版本在环境就绪后按实际测试结果收紧
+gym = ["gymnasium>=0.29", "gym-pusht>=0.1", "gym-aloha>=0.1"]
+
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/emb_eval"]

@@ -1,0 +1,15 @@
+# 双臂仿真：保持策略（验证单臂 → 双臂只改配置）。仅用于流程验证，不做评测。
+defaults:
+  - robot: sim_dual_arm3
+
+name: sim_dual_reach
+sim: true
+policy:
+  type: hold
+  arms: [left, right]
+  horizon: 1
+  dt_s: 0.0333333
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.2
+  timeout_s: 1.0

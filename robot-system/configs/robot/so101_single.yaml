@@ -1,0 +1,30 @@
+# SO-101 单臂真机（主从臂遥操作 + 腕部 / 头部相机）。
+# 状态：未在真机验证。串口名依赖 udev 规则（tools/udev/99-so101.rules）。
+type: assembly
+arms:
+  main:
+    type: so101
+    port: /dev/so101_follower
+    role: follower
+    device_id: so101_follower_main
+    # 标定后填写（弧度）。未填写时加载直接报错，不允许用猜测值上真机。
+    lower_rad: [null, null, null, null, null, null]
+    upper_rad: [null, null, null, null, null, null]
+    load_to_nm: null            # 标定后填写（STS3215 额定负载对应力矩）；为空时安全链 require_effort 会急停
+    max_temperature_c: 60.0
+    min_voltage_v: 6.0
+cameras:
+  wrist:
+    type: opencv
+    index: /dev/cam_wrist
+    width: 640
+    height: 480
+    fps: 30
+  head:
+    type: opencv
+    index: /dev/cam_head
+    width: 640
+    height: 480
+    fps: 30
+safety:
+  main: so101

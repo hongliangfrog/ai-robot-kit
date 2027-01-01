@@ -1,0 +1,104 @@
+# 完整参考配置（docs/history/integration-readiness-todo.md P1-2）：列出 emb_apps.assembly 挂载的全部功能段。
+#
+# 用法：不直接用于部署。新场所的配置只写与默认不同的部分；要开某个功能时，从这里复制对应段。
+# 基础段（地图、地点、规划、感知……）继承仿真客餐厅，以便本文件能在仿真里被 assemble() 装配（冒烟测试覆盖）。
+# 每段注释格式：作用 / 默认 / 何时开启 / 依赖。
+extends: living_room
+schema_version: 2          # 迭代 v23：配置格式版本（emb_core.schema.NAV_SCHEMA_VERSION）
+
+map:
+  export: null
+
+# ---------------------------------------------------------------- 导航感知（nav_awareness.attach_nav_awareness）
+# 作用：人群跟踪 → 速度倍率 + 预测轨迹作为临时障碍；地面风险（台阶 / 门槛）→ 停车 / 减速。只收紧速度。
+# 默认：people 开；terrain 真机开、仿真关。设 false 整段关闭。
+# 依赖：people 需要激光；terrain 需要头部深度相机 + 相机外参。缺失时自动关闭，装配清单标"降级"。
+awareness:
+  people: true
+  terrain: false
+  terrain_period_s: 0.5
+  max_step_m: 0.015
+
+# ---------------------------------------------------------------- 导航质量（attach_nav_quality）
+# 作用：路径平滑（远离静态障碍）、恢复行为（清障碍层 → 等待 → 原地转 → 后退 → 重定位）、定位丢失时停车。
+# 默认：全开。设 false 恢复旧行为（原始 A* 折线、无恢复）。
+nav_quality:
+  smooth: true
+  smooth_step_m: 0.1
+  recovery: true
+  spin_rad_s: 0.6
+  backup_m: 0.15
+  wait_s: 3.0
+  localization_guard: true
+
+# ---------------------------------------------------------------- 局部控制器（attach_costmap_dwa）
+# 作用：分层代价地图（静态 + 激光障碍 + 禁行区 + 社交 + 可选体素 + 膨胀）上的局部规划。
+# 默认：不配置 = 纯追踪（已验证的旧行为）。
+# 何时开启：纯追踪在窄通道 / 动态障碍下频繁被挡时。先 rpp，再 mppi。
+# 依赖：激光（障碍层）；voxel 需要头部深度相机。
+local_planner:
+  type: rpp                  # dwa | rpp | mppi | lqr
+  voxel: false
+  social: true
+  update_hz: 5
+  window_m: 4.0
+  inflation_m: 0.6
+  rpp: {}
+  mppi: {}
+
+# ---------------------------------------------------------------- 控制栈（attach_control_stack，默认全关）
+# 速度平滑器：限制加减速，避免急起急停。何时开启：真机首次上电就开（bringup 档）。
+velocity_smoother:
+  max_accel: [0.5, 0.5, 1.5]
+  max_decel: [-0.8, -0.8, -2.0]
+  feedback: open_loop        # closed_loop 需要可靠的里程计速度
+
+# 碰撞监控：独立于规划的最后一道速度裁剪（多边形区域 → 停车 / 减速）。何时开启：真机 bringup 档。依赖：激光。
+collision_monitor:
+  min_valid_ratio: 0.3       # 有效回波比例低于它 → 视为激光失效并停车（默认 0 = 不检查；开阔场地慎用）
+  polygons:
+    - {name: stop, action: stop, box: [0.0, 0.45, -0.3, 0.3]}
+
+# 路径有效性：定期检查剩余路径是否被新障碍挡住，挡住立即重规划。依赖：local_planner（局部代价地图）。
+path_check:
+  period_s: 0.5
+  max_check_m: 2.0
+
+# 全局规划插件：grid（默认 A*）| hybrid_astar（考虑转弯半径）| route（路线图）| dstar（增量重规划）
+global_planner:
+  type: grid
+
+# ---------------------------------------------------------------- 安全
+# ISO/TS 15066 速度与分离监控：人越近允许速度越低。默认开；设 false 关闭。依赖：激光。
+# min_valid_ratio（迭代 v7）：有效回波比例过低 → 按最保守倍率（默认 0 = 不检查）
+ssm: {min_valid_ratio: 0.3}
+
+# 充电桩 V 形标识对准。默认：真机开、仿真关（仿真场景没有标识）。依赖：激光。
+docking:
+  v_marker: false
+
+# ---------------------------------------------------------------- 机械臂
+# arm_timing：min_jerk（默认，已验证）| topp（时间最优，满足加速度限值）
+# trajectory_tolerance：执行中偏离规划超过 path rad 即中止；到点后速度低于 stopped_velocity 判为停稳。
+manipulation:
+  arm_timing: min_jerk
+  trajopt: false
+  trajectory_tolerance: {path: 0.35, stopped_velocity: 0.05, goal_time: 1.0}
+# ---------------------------------------------------------------- 房间名对照（R2，契约 I8）
+# 作用：家人说的中文房间名 → 地点；inside: false 只到门口；place: null 表示去不了，必须写 why（给家人的解释）。
+# 默认：不配置 = 只认客餐厅（task 配置的 rooms_not_yet 兜底）。全屋示例见 configs/nav/home.yaml。
+rooms:
+  living:  {name_zh: 客厅, place: home}
+  dining:  {name_zh: 餐厅, place: table}
+  kitchen: {name_zh: 厨房, place: null, why: 这个场景里没有厨房}
+
+# 放置后视觉确认（ADR-0030）：放进容器类目标（place_targets 里写了 object 的）后，手臂收拢，头部相机重新定位物体，
+# 离容器中心水平距离 ≤ radius_m 才算完成；物体与容器并成一个连通域时按物体颜色的像素定位（≥ min_pixels 个）。
+# 默认：开（下列数值即默认值）。何时关：容器与物体颜色相近、相机看不到容器内部时（会大量报 place_unverified）。
+# 依赖：perception.mode = pixel 的物体原型库（颜色直方图）。
+place_verify:
+  enabled: 1
+  radius_m: 0.06
+  frames: 3
+  unseen_fails: 1
+  min_pixels: 5

@@ -1,0 +1,11 @@
+# 轮式单臂机器人设备名固定（ADR-0029）。安装：
+#   sudo cp tools/udev/99-wheeled-single-arm.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+# 序列号用 `udevadm info -a -n /dev/ttyACM0 | grep serial` 查询后替换 <...>。
+# SO-101 从臂（机器人上）与主臂（遥操作采集时，操作员手里）：Feetech 舵机控制板，CH343 / CH9102 USB 串口
+SUBSYSTEM=="tty", ATTRS{serial}=="<ARM_SERIAL>",    SYMLINK+="so101_arm",    MODE="0660", GROUP="dialout"
+SUBSYSTEM=="tty", ATTRS{serial}=="<LEADER_SERIAL>", SYMLINK+="so101_leader", MODE="0660", GROUP="dialout"
+# 底盘下位机（STM32 虚拟串口 / CP210x）
+SUBSYSTEM=="tty", ATTRS{serial}=="<BASE_MCU_SERIAL>", SYMLINK+="robot_base", MODE="0660", GROUP="dialout"
+# RPLIDAR（CP2102，VID 10c4 PID ea60）
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="<LIDAR_SERIAL>", SYMLINK+="rplidar", MODE="0660", GROUP="dialout"
+# RealSense 由 librealsense 自带规则处理（99-realsense-libusb.rules）

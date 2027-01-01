@@ -1,0 +1,17 @@
+# 脚本抓取放置专家（读仿真真值，只用于生成示教和上限参考，ADR-0016）。
+type: scripted_pick_place
+object: cube
+target: bowl
+approach_height_m: 0.08
+grasp_height_m: 0.0
+place_height_m: 0.04
+max_speed_m_s: 0.15
+gripper_time_s: 0.5
+horizon: 10
+dt_s: 0.0333333
+position_only: true
+noise_rad: 0.0
+pause_prob: 0.0
+limits:
+  lower_rad: [-2.0, -1.8, -1.6, -1.8, -2.8, 0.0]
+  upper_rad: [2.0, 1.8, 1.6, 1.8, 2.8, 1.2]

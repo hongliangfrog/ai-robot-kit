@@ -1,0 +1,72 @@
+# 风险登记（迭代 v74）：危害 → 严重度 × 可能性 → 缓解（需求 id）→ 残余风险。
+#
+# 参考 ISO 12100（风险评估）/ ISO 13482（个人护理机器人）的思路；不是正式的认证文档。
+# severity / likelihood：1（可忽略 / 极少）~ 5（致命 / 经常）；乘积 ≥ 12 必须写 residual。
+schema_version: 1
+risks:
+  - id: R-01
+    hazard: 底盘撞到人（尤其儿童、老人）
+    severity: 4
+    likelihood: 3
+    mitigations: [SAF-003, SAF-004, NAV-003, SAF-001]
+    residual: 激光平面以下的人体部位（脚踝以下、坐在地上的儿童）可能检测不到；手册要求儿童在场时有人看护
+  - id: R-02
+    hazard: 手臂夹伤手指
+    severity: 3
+    likelihood: 3
+    mitigations: [SAF-005, SAF-006, SAF-001]
+    residual: 夹爪夹持力 15 N 可致轻微挤压；手册要求不要把手伸进手臂活动范围
+  - id: R-03
+    hazard: 上层软件卡死导致执行器保持最后一条指令运动
+    severity: 4
+    likelihood: 2
+    mitigations: [SAF-002, SAF-007]
+    residual: ""
+  - id: R-04
+    hazard: 定位错误后按错误位姿驶入禁行区 / 楼梯口
+    severity: 5
+    likelihood: 2
+    mitigations: [LOC-001, NAV-002]
+    residual: 楼梯口必须在地图里标为危险区域（hazard_boxes）；激光看不到下行台阶
+  - id: R-05
+    hazard: 激光失效（停转 / 遮挡）后按旧地图高速行驶
+    severity: 4
+    likelihood: 2
+    mitigations: [SAF-003]
+    residual: ""
+  - id: R-06
+    hazard: 调试时放宽的安全配置被带上线
+    severity: 4
+    likelihood: 3
+    mitigations: [SAF-005, SAF-008, OPS-002]
+    residual: 夜间回归只比较装配清单，不比较安全链的每个数值；发版前需 preflight --strict
+  - id: R-07
+    hazard: 物体过重导致舵机过载 / 物体掉落砸伤
+    severity: 3
+    likelihood: 3
+    mitigations: [MAN-003]
+    residual: 物体质量来自估计；手册限制 0.25 kg
+  - id: R-08
+    hazard: 双臂同时运动时互撞，损坏舵机
+    severity: 2
+    likelihood: 3
+    mitigations: [MAN-002]
+    residual: ""
+  - id: R-09
+    hazard: 现场问题无法复现（不知道当时跑的是什么）
+    severity: 2
+    likelihood: 4
+    mitigations: [OPS-001]
+    residual: ""
+  - id: R-10
+    hazard: 操作员看不懂错误，反复重试危险动作
+    severity: 3
+    likelihood: 3
+    mitigations: [UX-001, UX-002]
+    residual: ""
+  - id: R-11
+    hazard: 硬件改了尺寸而软件模型没改，碰撞检查与可达性判断错误
+    severity: 3
+    likelihood: 3
+    mitigations: [HW-001]
+    residual: ""

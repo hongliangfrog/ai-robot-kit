@@ -1,0 +1,6 @@
+﻿型号,外径(mm),长度(mm),额定力矩(Nm),峰值力矩(Nm),减速比,额定转速(rpm),用量,使用关节
+WJ-130,130,85,150,300,101,20,2,waist_pitch waist_yaw
+WJ-100,100,85,90,180,101,28,4,arm_L_J1_shoulder_pitch arm_L_J2_shoulder_roll arm_R_J1_shoulder_pitch arm_R_J2_shoulder_roll
+WJ-80,84,80,48,96,101,33,4,arm_L_J3_upperarm_yaw arm_L_J4_elbow arm_R_J3_upperarm_yaw arm_R_J4_elbow
+WJ-60,70,70,20,40,101,38,4,arm_L_J5_forearm_yaw arm_L_J6_wrist_pitch arm_R_J5_forearm_yaw arm_R_J6_wrist_pitch
+WJ-50,60,55,9,18,51,48,4,arm_L_J7_wrist_roll arm_R_J7_wrist_roll neck_pitch neck_yaw

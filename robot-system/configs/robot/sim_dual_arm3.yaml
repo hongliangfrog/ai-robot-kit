@@ -1,0 +1,18 @@
+# 双臂仿真（验证"单臂 → 双臂只改配置"，方案 8.0.11）。
+type: assembly
+arms:
+  left:
+    type: sim_arm
+    num_joints: 3
+    lower_rad: [-3.0, -1.8, -2.4]
+    upper_rad: [3.0, 1.8, 2.4]
+  right:
+    type: sim_arm
+    num_joints: 3
+    lower_rad: [-3.0, -1.8, -2.4]
+    upper_rad: [3.0, 1.8, 2.4]
+cameras:
+  head: {type: sim_camera, width: 64, height: 48}
+safety:
+  left: sim_arm3
+  right: sim_arm3

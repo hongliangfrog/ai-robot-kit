@@ -1,0 +1,73 @@
+# 轮式双臂人形机器人——实体机（ADR-0022）。与仿真 wheeled_humanoid.yaml 使用同一套智能体代码，只有设备不同。
+#
+# 硬件（参考 BOM：docs/hardware/wheeled_humanoid_bom.md）：
+#   两条 SO-101 从臂（Feetech STS3215）· 串口下位机底盘（firmware/base_mcu，差速或三轮全向）·
+#   RPLIDAR 2D 激光 · RealSense D435i 头部 RGB-D · 6S 锂电（下位机上报电压）· 硬件急停切断执行器电源
+#
+# 上机前必须完成（emb self-check 会检查）：
+#   1. udev 规则：tools/udev/99-wheeled-humanoid.rules → /dev/so101_left、/dev/so101_right、/dev/robot_base、/dev/rplidar
+#   2. 机械臂标定：lower_rad / upper_rad / load_to_nm（tools/calibrate.py arm-limits），未填写时加载直接报错
+#   3. 外参标定：configs/calib/wheeled_humanoid_extrinsics.yaml（tools/calibrate.py extrinsics）
+#   4. 建图：emb map --experiment humanoid_real_mapping → configs/maps/<场所>.yaml
+type: assembly
+arms:
+  left:
+    type: so101
+    port: /dev/so101_left
+    role: follower
+    device_id: so101_left
+    lower_rad: [null, null, null, null, null, null]      # 标定后填写
+    upper_rad: [null, null, null, null, null, null]
+    load_to_nm: null
+    max_temperature_c: 60.0
+    min_voltage_v: 6.0
+    chain: so101_arm                                      # configs/robot/chains/so101_arm.yaml（按官方 URDF 核对）
+    gripper: {joint: gripper, open_rad: 1.0, closed_rad: 0.0}
+  right:
+    type: so101
+    port: /dev/so101_right
+    role: follower
+    device_id: so101_right
+    lower_rad: [null, null, null, null, null, null]
+    upper_rad: [null, null, null, null, null, null]
+    load_to_nm: null
+    max_temperature_c: 60.0
+    min_voltage_v: 6.0
+cameras:
+  head:
+    type: realsense
+    serial: ""                                            # 多台 RealSense 时填序列号
+    width: 640
+    height: 480
+    fps: 30
+    with_depth: true
+    filters: true
+    max_depth_m: 3.0
+base:
+  type: serial_diff
+  port: /dev/robot_base
+  baudrate: 115200
+  holonomic: false                                        # 三轮全向底盘改为 true（下位机编译 -DBASE_KIN_OMNI3）
+  max_linear_m_s: 0.4
+  max_angular_rad_s: 1.2
+  command_timeout_s: 0.5
+  stale_timeout_s: 0.3
+lidar:
+  type: rplidar
+  port: /dev/rplidar
+  num_beams: 360
+  mount_xy_m: [0.12, 0.0]                                 # 雷达相对底盘中心（标定后更新）
+  mount_yaw_rad: 0.0
+  direction: -1                                           # RPLIDAR 角度顺时针为正
+  min_range_m: 0.15
+  max_range_m: 8.0
+  mask_deg: [[150, 210]]                                  # 后方支柱遮挡（按实物修改）
+battery:
+  type: base_reported
+  v_full: 25.2
+  v_empty: 21.0
+safety:
+  left: so101
+  right: so101
+base_safety: base_humanoid_real
+extrinsics: wheeled_humanoid_extrinsics.yaml              # configs/calib/ 下

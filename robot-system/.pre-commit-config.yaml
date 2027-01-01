@@ -1,0 +1,39 @@
+# 提交前自动检查。安装：uv run pre-commit install（make setup 后执行一次）
+# 版本在环境就绪后执行 `pre-commit autoupdate` 更新并锁定。
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: detect-private-key
+      - id: check-merge-conflict
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.16.9
+    hooks:
+      - id: ruff-format
+      - id: ruff
+        args: ["--fix"]
+  - repo: local
+    hooks:
+      - id: layers
+        name: 依赖规则
+        entry: python3 tools/check_layers.py
+        language: system
+        pass_filenames: false
+        files: ^(packages/.*\.py|tools/layers\.yaml)$
+      - id: golden
+        name: 黄金用例
+        entry: python3 tools/gen_golden.py --check
+        language: system
+        pass_filenames: false
+        files: ^(packages/emb_(safety|policies|core)/.*\.py|configs/(safety|robot/chains)/.*)$
+      - id: clang-format
+        name: clang-format
+        entry: clang-format --dry-run --Werror
+        language: system
+        files: ^packages/emb_runtime/.*\.(cpp|hpp)$

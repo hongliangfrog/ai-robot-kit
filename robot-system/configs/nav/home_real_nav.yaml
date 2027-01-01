@@ -1,0 +1,11 @@
+# 真机上机第 2 档：nav（在 bringup 档基础上加局部控制器、路径检查、恢复行为、回充对准）
+#   emb serve-robot --experiment humanoid_real_nav
+extends: home_real_bringup
+
+nav_quality: {smooth: true, recovery: true}
+local_planner:
+  type: rpp                  # 先 rpp（行为最接近纯追踪）；稳定后可试 mppi
+  voxel: false
+  update_hz: 5
+path_check: {period_s: 0.5, max_check_m: 2.0}
+docking: {v_marker: true}

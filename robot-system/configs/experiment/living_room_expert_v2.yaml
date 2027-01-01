@@ -1,0 +1,14 @@
+# 客餐厅 MuJoCo 场景 + 脚本专家，学习策略协议 v2（learning-deploy-plan B1）：示教来源与闭环上限参考。
+defaults:
+  - robot: living_room_so101
+  - policy: expert_pick_place
+  - task: living_room_pick_place_v2
+
+name: living_room_expert_v2
+seed: 0
+sim: true
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.1
+  timeout_s: 20.0
+  max_action_age_s: 0.5

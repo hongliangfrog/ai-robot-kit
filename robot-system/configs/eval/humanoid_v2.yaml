@@ -1,0 +1,29 @@
+# 轮式人形机器人评测协议 v2（ADR-0021）：从 v1.1 的"完美感知 + 里程计"升级为"像素感知 + 激光定位 + 干扰"。
+# 协议写定后不改；要改就新建文件（协议指纹写进报告，保证前后版本可比）。
+name: humanoid_v2
+instruction: 把红色方块放到碗里
+success: {object: cube, target: bowl, radius_m: 0.05}
+trials_per_condition: 10
+seed: 0
+start_place: home
+cube_home_xy_m: [2.46, 8.42]
+
+# 每个条件可覆盖：perception（pixel / gt）、localization（scan / odom）、odom_noise、方块偏移、行人、
+# 初始电量、执行中扰动（抓取后把方块从手里拿走 = 掉落；执行中把碗挪位）
+conditions:
+  - name: baseline                        # v2 默认配置下的见过位置
+    params: {jitter_m: 0.02}
+  - name: shifted                         # 方块沿桌沿偏 ±6 cm
+    params: {jitter_m: 0.02, shift_m: 0.06}
+  - name: odom_drift_4x                   # 里程计漂移 4 cm/√m（v1.1 评测的 4 倍），靠激光定位吸收
+    params: {jitter_m: 0.02, odom_noise: 0.04}
+  - name: pedestrian                      # 行人在客厅—餐厅通道横穿
+    params: {jitter_m: 0.02, pedestrian: {route: [[1.0, 5.2], [3.0, 5.2]], speed_m_s: 0.6, loop: true}}
+  - name: drop_in_transit                 # 搬运途中方块掉落（被人拿走 / 滑落）→ 掉落检测 → 回去重新拿
+    params: {jitter_m: 0.02, drop_after_s: 4.0}
+  - name: low_battery                     # 电量 20.5% 开工，途中跌破 20% 触发回充 → 充到 90% → 断点续做
+    params: {jitter_m: 0.02, soc: 0.2015, resume_soc: 0.3}   # 评测中充到 30% 即返回（节省仿真时间）
+
+# 对照组：同一协议下 v1.1 的配置（感知真值 + 纯里程计 + 线性执行，无恢复）
+ablations:
+  v1_1: {perception: gt, localization: odom, executor: linear}

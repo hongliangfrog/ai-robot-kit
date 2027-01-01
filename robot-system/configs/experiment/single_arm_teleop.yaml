@@ -1,0 +1,16 @@
+# 轮式单臂真机遥操作 / 示教采集（ADR-0029）：底盘停在操作位不动，只录手臂 + 头部相机。
+#   emb record --experiment single_arm_teleop --episodes 50 --out $EMB_DATA_DIR/real_demos/<日期>
+# 采集规程见 docs/guides/wheeled-single-arm-bringup.md §7（真机 ACT 需要真机示教，仿真训练的模型不能直接迁移）。
+defaults:
+  - robot: wheeled_single_arm_real
+  - policy: teleop_so101_single_arm
+name: single_arm_teleop
+seed: 0
+sim: false
+calibration_files:
+  - wheeled_single_arm_extrinsics.yaml
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.0333333
+  timeout_s: 60.0
+  max_action_age_s: 0.2

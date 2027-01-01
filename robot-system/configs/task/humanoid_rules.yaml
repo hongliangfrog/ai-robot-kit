@@ -1,0 +1,74 @@
+# 轮式人形机器人的规则规划模板（ADR-0013）。物体初始在餐桌，碗在一体柜台面。
+# 规则按顺序匹配（re.search，第一条命中的生效）；{组名} 先查别名表再代入。
+# 规划入口是 HybridPlanner（configs/task/humanoid_policy.yaml）：安全 / 停下 / 追问判断在前，
+# 这里的规则先试（快、确定，J3 的说法都在这里），规则不认识的再交给大模型。
+# 物体和位置用显式列表而不是 \S+?：前面有「我口渴了，」「小机器人，」之类的话也不会被吞进物体名。
+rules:
+  - pattern: "(收拾|整理|清理)(一下)?(餐桌|桌子|桌面)|(餐桌|桌子|桌面)[^，,。]{0,3}(收拾|整理|清理)"
+    steps:
+      - {skill: navigate_to, args: {target: table}}
+      - {skill: pick, args: {object: cube}}
+      - {skill: navigate_to, args: {target: counter}}
+      - {skill: place, args: {location: bowl}}
+      - {skill: navigate_to, args: {target: table}}
+      - {skill: pick, args: {object: cup}}
+      - {skill: navigate_to, args: {target: counter}}
+      - {skill: place, args: {location: counter}}
+      - {skill: go_home}
+  - pattern: "(?P<object>红色方块|红方块|方块|绿色杯子|绿杯子|杯子)[^，,。]*?(放到|放进|放在|放入|拿到|搬到|挪到|移到|送到|放)(?P<location>碗里|碗|柜台上|台面上|柜台|台面|桌上|桌子上|餐桌上|餐桌|桌子)"
+    steps:
+      - {skill: navigate_to, args: {target: table}}
+      - {skill: pick, args: {object: "{object}"}}
+      - {skill: navigate_to, args: {target: "{location_place}"}}
+      - {skill: place, args: {location: "{location}"}}
+  - pattern: "(?i)put the (?P<object>cube|cup) (in|into|on) the (?P<location>bowl|counter|table)"
+    steps:
+      - {skill: navigate_to, args: {target: table}}
+      - {skill: pick, args: {object: "{object}"}}
+      - {skill: navigate_to, args: {target: "{location_place}"}}
+      - {skill: place, args: {location: "{location}"}}
+  # 拿给我：家里人在哪不知道，拿到客厅待命点（主人在那里接）
+  - pattern: "(?P<object>红色方块|红方块|方块|绿色杯子|绿杯子|杯子)[^，,。]*?(拿给我|递给我|送给我|带给我|给我|拿过来|拿来|递过来|送过来|带过来|过来)"
+    steps:
+      - {skill: navigate_to, args: {target: table}}
+      - {skill: pick, args: {object: "{object}"}}
+      - {skill: go_home}
+  - pattern: "(拿|递|取|带)(一下)?(?P<object>红色方块|红方块|方块|绿色杯子|绿杯子|杯子)(给我|过来|来)?$"
+    steps:
+      - {skill: navigate_to, args: {target: table}}
+      - {skill: pick, args: {object: "{object}"}}
+      - {skill: go_home}
+  - pattern: "(?i)(回家|回去|待命|回原位|回到原位|go home)"
+    steps:
+      - {skill: go_home}
+  # 去某个命名地点（控制台地图上的地点按钮发 "去<地点>"）；地点名需与 nav 配置的 places 一致
+  - pattern: "^(去|到|前往|走到|过去)(看看|看一下)?(?P<place>餐桌|桌子|柜台|台面|书桌|沙发|充电桩|电视柜|电视|工作台|table|counter|desk|sofa|charger|tv|home)(那边|那里|那儿|旁边|看看|看一下|看|一下|等我|等着|有什么)*$"
+    steps:
+      - {skill: navigate_to, args: {target: "{place}"}}
+# 放置位置 → 需要先导航到的地点
+derived:
+  location_place: {bowl: counter, counter: counter, table: table}
+aliases:
+  红色方块: cube
+  方块: cube
+  红方块: cube
+  杯子: cup
+  绿杯子: cup
+  绿色杯子: cup
+  碗里: bowl
+  碗: bowl
+  柜台上: counter
+  台面上: counter
+  柜台: counter
+  台面: counter
+  桌上: table
+  桌子上: table
+  餐桌上: table
+  餐桌: table
+  电视柜: tv
+  电视: tv
+  桌子: table
+  书桌: desk
+  沙发: sofa
+  充电桩: charger
+  工作台: desk_work

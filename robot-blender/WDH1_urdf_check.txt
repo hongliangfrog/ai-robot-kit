@@ -1,0 +1,29 @@
+WDH-1 URDF 校验  /data/workspace/ai_web/robot_blender/urdf/WDH1.urdf
+
+  · 连杆 60，关节 59，根 ['base_link']
+  · URDF 总质量 143.28 kg
+  · 限位关节 55 个，已与 WDH1_joints.csv 对照
+  · MuJoCo 加载成功：body 61，joint 59，dof 59，总质量 143.28 kg
+
+结果: 通过，警告 0
+
+== 重力静力矩（含每手负载 3.0 kg）==
+姿态       关节                                 重力矩      额定     负载率
+前伸弯腰     waist_pitch                     230.30   300.0     77%  ! >70%
+双臂前伸     arm_R_J1_shoulder_pitch          65.69   120.0     55%
+双臂前伸     arm_L_J1_shoulder_pitch          65.69   120.0     55%
+双臂前伸     arm_R_J4_elbow                   29.37    60.0     49%
+双臂前伸     arm_L_J4_elbow                   29.37    60.0     49%
+零位       lift                            664.26  1500.0     44%
+双臂前伸     arm_R_J6_wrist_pitch             10.35    25.0     41%
+双臂前伸     arm_L_J6_wrist_pitch             10.35    25.0     41%
+弯腰       neck_pitch                        1.82     8.0     23%
+双臂内收     arm_L_J3_upperarm_yaw             5.34    60.0      9%
+双臂内收     arm_R_J3_upperarm_yaw             5.34    60.0      9%
+双臂内收     arm_R_J2_shoulder_roll            6.70   120.0      6%
+双臂内收     arm_L_J2_shoulder_roll            6.70   120.0      6%
+默认       arm_R_J5_forearm_yaw              0.37    25.0      1%
+默认       arm_L_J5_forearm_yaw              0.37    25.0      1%
+弯腰       neck_yaw                          0.01     8.0      0%
+双臂内收     arm_L_J7_wrist_roll               0.02    12.0      0%
+双臂内收     arm_R_J7_wrist_roll               0.02    12.0      0%

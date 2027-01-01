@@ -1,0 +1,152 @@
+# 【冻结】全屋导航 R2（docs/product/frozen.md）：保留并照常测试，不加功能，不对外宣称。
+# 全屋导航配置（R2，ADR-0020 / ADR-0024）：与 living_room.yaml 相同的客餐厅（地点、台面、放置目标一致），
+# 地图扩到整套房子（assets/scenes/home/home_humanoid.xml），另加走廊、书房、阳台和三个门口地点（主卧、儿童房、储物间）。
+# 进不去的房间（主卧门太窄、儿童房门后被床占满、厨房和储物间被柜子占满、两个卫生间门 0.66 m 比底盘窄）只到门口或不去，
+# 房间名对照表见 rooms 段（与 contracts/i8/rooms.json 一致，tests/test_home_assets.py 检查）。
+# 坐标为世界 / 地图坐标（米，Blender 场景坐标）；yaw 0 = +X（东），pi/2 = +Y（北）。
+
+map:
+  # 由 MJCF 中参与碰撞的静态几何在 [z_min, z_max] 高度带内的投影生成（emb_apps.humanoid.build_map）
+  bounds_xy_m: [-8.3, -1.8, 6.7, 10.7]
+  resolution_m: 0.05
+  z_band_m: [0.03, 1.6]
+  # 同时写出 ROS map_server 格式（PGM + YAML），可直接给 Nav2 使用
+  export: outputs/maps/home.yaml
+
+planner:
+  robot_radius_m: 0.26        # 底盘半径 0.25 m + 余量（膨胀按四舍五入到栅格，另加半格占据余量）
+  clearance_m: 0.25
+  clearance_weight: 2.0
+  start_escape_m: 0.35
+  # 目标点落进膨胀区（家具挪过、定位有几厘米偏差）时就近找 15 cm 内的空闲格，而不是直接 no_path
+  # （J3 20261028：「去电视柜」目标 (1.02, 1.6) 在障碍（膨胀后）内）。操作类地点到位后还有 dock 微调。
+  goal_escape_m: 0.15
+
+follower:
+  lookahead_m: 0.35
+  max_linear_m_s: 0.35
+  max_angular_rad_s: 1.2
+  k_yaw: 2.0
+  goal_tolerance_m: 0.03
+  yaw_tolerance_rad: 0.04
+  slow_radius_m: 0.5
+  face_travel: true
+  face_travel_min_m: 0.4
+
+nav:
+  control_hz: 20.0
+  timeout_s: 90.0
+  stop_distance_m: 0.12
+  robot_radius_m: 0.25
+  sector_half_rad: 0.5
+  blocked_replan_s: 1.5
+  max_replans: 5
+  slow_distance_m: 0.8        # 前方 0.8 m 内有障碍按距离降速（人走近时减速）
+  retreat_distance_m: 0.12   # 任意方向有东西逼近到 12 cm 内 → 退让
+  retreat_speed_m_s: 0.12
+  wait_s: 4.0                 # 被挡住先等 4 s（让人先过），仍被挡再绕行
+
+lidar:
+  body: chassis
+  height_m: 0.25
+  num_beams: 181
+  fov_deg: 360
+  max_range_m: 6.0
+  noise_m: 0.005
+
+# 命名地点（机器人底盘中心 + 朝向）。操作地点让两臂正对工作面。
+places:
+  home:        {x_m: 1.95, y_m: 3.00, yaw_rad: 1.5708}   # 客厅中部，面朝北
+  table:       {x_m: 2.46, y_m: 8.00, yaw_rad: 1.5708}   # 餐桌南侧、南餐椅以东，面朝北
+  counter:     {x_m: 0.92, y_m: 7.42, yaw_rad: 3.1416}   # 一体柜台面东侧，面朝西（台面前沿 x 0.60）
+  desk:        {x_m: 1.05, y_m: 2.35, yaw_rad: 3.1416}   # 书桌南端东侧，面朝西
+  sofa:        {x_m: 2.60, y_m: 2.00, yaw_rad: 0.0}      # 深色沙发前，面朝东
+  charger:     {x_m: 3.20, y_m: 6.65, yaw_rad: 0.0}      # 充电桩西侧 0.62 m，面朝东（再直线靠上充电触点）
+  tv:          {x_m: 1.02, y_m: 1.60, yaw_rad: 3.1416}   # 电视柜东侧（茶几 / 地毯留出的通道），面朝西；只用于巡视（台面离得远，手臂够不到）
+  desk_work:   {x_m: 1.00, y_m: 2.90, yaw_rad: 3.1416}   # 书桌中段东侧（操作书桌台面用），面朝西
+  # ---- R2 全屋：位置取自全屋地图的可达区域里离障碍最远的点（2026-10-29 离线分析，膨胀后余量 ≥ 0.2 m）
+  corridor:       {x_m: -1.38, y_m: 5.88, yaw_rad: 3.1416}  # 走廊中段，面朝西（往主卧、儿童房方向）
+  study:          {x_m: -1.03, y_m: 2.98, yaw_rad: -1.5708} # 书房中间，面朝南
+  master_door:    {x_m: -3.08, y_m: 5.58, yaw_rad: -1.5708} # 主卧门口（走廊一侧），面朝南对着门
+  balcony:        {x_m: 2.78, y_m: 0.12, yaw_rad: -1.5708}  # 阳台门口，面朝南
+  kids_door:      {x_m: -2.58, y_m: 5.83, yaw_rad: 1.5708}  # 儿童房门口（走廊一侧），面朝北对着门
+  storage_door:   {x_m: 3.22, y_m: 5.73, yaw_rad: 0.0}      # 储物间门口（客厅东门内侧），面朝东
+
+# 世界模型（ADR-0023）：可放东西的支撑面（台面范围来自场景几何 DiningTable_Top / Cab_Countertop / Desk_Top /
+# TVStand_Body，向内收 5 cm 作为机器人一侧可操作范围）；place = 操作该台面时机器人去的地点。
+world:
+  vocabulary: generalist        # configs/task/<名>.yaml
+  surfaces:
+    table:    {bounds_xy_m: [1.45, 8.33, 2.55, 9.00], z_m: 0.751, room: 客餐厅, place: table,   names: [餐桌, 桌子]}
+    counter:  {bounds_xy_m: [0.05, 6.50, 0.60, 8.85], z_m: 0.920, room: 客餐厅, place: counter, names: [柜台, 台面]}
+    desk:     {bounds_xy_m: [0.10, 2.65, 0.70, 5.05], z_m: 0.750, room: 客厅,   place: desk_work, names: [书桌]}
+    tv_stand: {bounds_xy_m: [0.05, 0.75, 0.40, 2.45], z_m: 0.450, room: 客厅,   place: tv,      names: [电视柜]}
+  config:
+    association_radius_m: 0.06
+
+# 放置目标（世界坐标，物体底面落点）：
+#   bowl：按语义地图中碗的位置；其余为固定台面位置
+place_targets:
+  bowl: {object: bowl, height_m: 0.0}
+  table: {xyz_m: [2.36, 8.44, 0.75]}
+  counter: {xyz_m: [0.50, 7.28, 0.92]}
+
+# 感知：头部相机检测（MuJoCo 分割替身）→ 深度 → 地图坐标 → 语义地图
+perception:
+  # pixel：纯像素 RGB-D 检测（支撑面 + 聚类 + 外观原型，ADR-0021）；gt：仿真分割替身（对照组）
+  mode: pixel
+  catalog: living_room_objects        # configs/perception/<名>.yaml，由 tools/register_objects.py 生成
+  labels: {cube: cube, cup: cup, bowl: bowl}
+  association_radius_m: 0.12
+  min_score: 0.3
+  # 物体几何中心相对于检测点（可见表面）的修正：深度测到的是朝向相机的表面
+  surface_to_center_m: 0.015
+
+# 操作前停靠微调：目标在执行手臂基座系中的期望前向距离与容差（ADR-0020）
+dock:
+  forward_m: 0.22
+  forward_tol_m: 0.05
+  lateral_tol_m: 0.07
+  max_move_m: 0.40
+  min_clearance_m: 0.04
+
+# 定位（ADR-0021）：scan = 里程计预测 + 激光似然场扫描匹配校正（默认）；odom = 纯里程计（对照组）
+localization:
+  mode: scan
+  sigma_m: 0.10
+  window_xy_m: 0.15
+  window_yaw_rad: 0.12
+  min_score: 0.55
+  update_distance_m: 0.05
+  update_angle_rad: 0.05
+
+# 抓取判定（本体感觉）：闭合指令下夹爪开合仍大于该值 → 手里有东西
+grasp:
+  min_opening_rad: 0.15
+
+# 电池（仿真模型，ADR-0021）：100 Wh，待机 20 W + 行驶 60 W/(m/s)；停在充电桩 8 cm 内以 400 W 充电
+battery:
+  capacity_wh: 100.0
+  idle_w: 20.0
+  drive_w_per_m_s: 60.0
+  charge_w: 400.0
+  dock_xy_m: [3.49, 6.65]     # 底盘中心在此 8 cm 内即接触充电触点（充电桩前沿 x 3.76 − 底盘半径 0.25 − 2 cm）
+  dock_radius_m: 0.08
+
+# 行人（mocap，动态障碍）：名字对应场景配置 pedestrians
+pedestrians:
+  person1: {yields: true, stop_distance_m: 0.7}   # 礼让：机器人在前方 0.7 m 内时停步
+
+# 房间名对照（R2 / 契约 I8 rooms.json）：家人说的房间 → 机器人去的地点。inside: false 表示只到门口。
+rooms:
+  living:          {name_zh: 客厅,   place: home}
+  dining:          {name_zh: 餐厅,   place: table}
+  corridor:        {name_zh: 走廊,   place: corridor}
+  study:           {name_zh: 书房,   place: study}
+  bedroom_master:  {name_zh: 主卧,   place: master_door,  inside: false, why: 门 0.71 米，底盘两侧只剩 3 厘米，手臂安全区会一直拦着（J3 全屋 10-29 实测卡在门口）}
+  balcony:         {name_zh: 阳台,   place: balcony}
+  bedroom_kids:    {name_zh: 儿童房, place: kids_door,    inside: false, why: 门后被床和书桌占满，进不去}
+  storage:         {name_zh: 储物间, place: storage_door, inside: false, why: 里面都是架子，进不去}
+  kitchen:         {name_zh: 厨房,   place: null, why: 没有能走进去的门（和储物间之间被柜子挡住）}
+  bathroom:        {name_zh: 卫生间, place: null, why: 门 0.66 米，比机器人窄}
+  bathroom_master: {name_zh: 主卫,   place: null, why: 门 0.66 米，比机器人窄}

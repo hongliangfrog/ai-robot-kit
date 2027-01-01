@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机器人控制台</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #fff; --text: #1d2330; --muted: #5b6475; --line: #d9dde5;
+    --ok: #137a3f; --warn: #9a5b00; --bad: #b3261e; --accent: #1f5fbf; --focus: #ffbf47;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14171c; --card: #1d2128; --text: #e8ebf0; --muted: #a3acbb; --line: #333a45;
+            --ok: #4cc27f; --warn: #f0b24a; --bad: #ff7a70; --accent: #7fb0ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center;
+           padding: 10px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px;
+         grid-template-columns: 1fr; }
+  @media (min-width: 900px) { main { grid-template-columns: 1.2fr 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  button { font: inherit; min-height: 44px; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+           border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  #estop { background: var(--bad); color: #fff; border: none; font-weight: 700; min-width: 120px; }
+  input[type=text], input[type=password] { font: inherit; width: 100%; min-height: 44px; padding: 8px 12px;
+           border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grow { flex: 1; min-width: 200px; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: 14px;
+          border: 2px solid currentColor; }
+  .s-idle, .s-charging { color: var(--ok); } .s-working, .s-booting, .s-paused { color: var(--accent); }
+  .s-fault { color: var(--bad); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 15px; }
+  .alert { border-left: 6px solid var(--bad); padding: 12px; border-radius: 8px; background: var(--bg); margin-bottom: 12px; }
+  .alert.warning { border-color: var(--warn); }
+  .alert h3 { margin: 0 0 4px; font-size: 16px; }
+  .alert .code { font-family: ui-monospace, monospace; font-size: 13px; color: var(--muted); }
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  ul.tasks { list-style: none; margin: 0; padding: 0; }
+  ul.tasks li { padding: 10px 0; border-top: 1px solid var(--line); }
+  ul.tasks li:first-child { border-top: none; }
+  .t-succeeded { color: var(--ok); } .t-failed { color: var(--bad); } .t-running, .t-queued { color: var(--accent); }
+  .t-cancelled { color: var(--muted); }
+  canvas { width: 100%; height: auto; border-radius: 8px; background: var(--bg); touch-action: manipulation; }
+  .chips button { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+  #login { max-width: 420px; margin: 10vh auto; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--ok); }
+  .conn { font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>机器人控制台</h1>
+  <span id="conn" class="conn muted" role="status">未连接</span>
+  <button id="estop" type="button" aria-label="急停：立即停止机器人所有动作" hidden>■ 急停</button>
+</header>
+
+<div id="login" hidden>
+  <section>
+    <h2>连接机器人</h2>
+    <form id="login-form" class="row">
+      <label for="user">用户名<span class="muted">（没有账号时留空，下面填令牌）</span>
+        <input id="user" type="text" autocomplete="username">
+      </label>
+      <label class="grow" for="token">口令 / 访问令牌<span class="muted">（只保存在本标签页）</span>
+        <input id="token" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" type="submit">连接</button>
+    </form>
+    <p id="login-err" class="muted" role="alert"></p>
+  </section>
+</div>
+
+<main id="app" hidden>
+  <section aria-labelledby="h-state">
+    <h2 id="h-state">状态</h2>
+    <div id="alerts" aria-live="assertive"></div>
+    <div class="row" style="margin-bottom:12px">
+      <span id="state" class="pill">—</span>
+      <span id="doing" class="muted grow" aria-live="polite"></span>
+    </div>
+    <div class="kv">
+      <span>电量</span><span><span id="soc">—</span><div class="bar" aria-hidden="true"><span id="socbar" style="width:0"></span></div></span>
+      <span>位置</span><span id="pose">—</span>
+      <span>定位</span><span id="loc">—</span>
+      <span>手里</span><span id="holding">—</span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="pause" type="button">暂停</button>
+      <button id="resume" type="button" hidden>继续</button>
+      <button id="reset" type="button" hidden>复位</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-task">
+    <h2 id="h-task">下达任务</h2>
+    <form id="task-form" class="row">
+      <label for="instr" class="sr-only">要做的事</label>
+      <input id="instr" class="grow" type="text" maxlength="200" placeholder="例如：把红色方块放到碗里" required>
+      <button class="primary" type="submit">开始</button>
+    </form>
+    <p id="task-msg" role="alert" class="muted"></p>
+    <div class="chips row" id="examples" aria-label="常用指令"></div>
+  </section>
+
+  <section aria-labelledby="h-map">
+    <h2 id="h-map">地图</h2>
+    <canvas id="map" width="400" height="400" role="img" aria-label="地图：灰色为障碍，蓝色圆点为机器人，绿色为命名地点"></canvas>
+    <p class="muted">点击地点名称可以让机器人过去。</p>
+    <div class="chips row" id="places" aria-label="地点"></div>
+  </section>
+
+  <section aria-labelledby="h-list">
+    <h2 id="h-list">任务</h2>
+    <ul class="tasks" id="tasks" aria-live="polite"></ul>
+  </section>
+
+  <section aria-labelledby="h-world" id="world-sec" hidden>
+    <h2 id="h-world">机器人记得的东西</h2>
+    <ul class="tasks" id="world"></ul>
+  </section>
+
+  <section aria-labelledby="h-notes" id="notes-sec" hidden>
+    <h2 id="h-notes">通知</h2>
+    <ul class="tasks" id="notes" aria-live="polite"></ul>
+    <div class="row">
+      <button id="floor-arrived" type="button" hidden>已到达另一层</button>
+      <button id="map-apply" type="button" hidden>确认地图变化</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-routines" id="routines-sec" hidden>
+    <h2 id="h-routines">例行任务</h2>
+    <ul class="tasks" id="routines"></ul>
+    <form id="routine-form" class="row">
+      <label for="r-instr" class="grow">做什么<input id="r-instr" type="text" maxlength="200" placeholder="收拾一下餐桌" required></label>
+      <label for="r-at">几点<input id="r-at" type="time" required></label>
+      <label for="r-days">哪天<select id="r-days"><option value="daily">每天</option><option value="weekdays">工作日</option><option value="weekends">周末</option></select></label>
+      <button class="primary" type="submit">添加</button>
+    </form>
+    <p id="routine-msg" role="alert" class="muted"></p>
+  </section>
+
+  <section aria-labelledby="h-takeover" id="takeover-sec" hidden>
+    <h2 id="h-takeover">远程接管</h2>
+    <p class="muted">接管后机器人暂停自动任务。按住方向键移动，松开即停（0.5 秒没有指令会自动停车）。</p>
+    <div class="row">
+      <button id="tk-start" type="button">开始接管</button>
+      <button id="tk-end" type="button" hidden>结束接管</button>
+    </div>
+    <div class="row" id="tk-pad" hidden aria-label="底盘方向">
+      <button type="button" data-v="0.15,0,0" aria-label="前进">↑</button>
+      <button type="button" data-v="-0.1,0,0" aria-label="后退">↓</button>
+      <button type="button" data-v="0,0,0.5" aria-label="左转">⟲</button>
+      <button type="button" data-v="0,0,-0.5" aria-label="右转">⟳</button>
+      <button type="button" id="tk-stow">收起手臂</button>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const STATE_TEXT = { booting: "启动中", idle: "空闲", working: "工作中", paused: "已暂停",
+                     charging: "充电中", fault: "需要处理" };
+const TASK_TEXT = { queued: "排队中", running: "执行中", succeeded: "完成", failed: "失败", cancelled: "已取消",
+                    needs_input: "等你回答" };
+const ACTION_TEXT = { retry: "重试", reset: "复位", relocalize: "重新定位", cancel: "取消", call_help: "请工程师" };
+const EXAMPLES = ["把红色方块放到碗里", "帮我把桌上那个绿的放到柜台上", "收拾一下餐桌", "杯子在哪", "回家"];
+const PLACE_TEXT = { home: "待命点", table: "餐桌", counter: "柜台", desk: "书桌", sofa: "沙发", charger: "充电桩" };
+const placeName = (k) => PLACE_TEXT[k] || k;
+let token = sessionStorage.getItem("emb_token") || "";
+let es = null, map = null, lastStatus = null;
+
+function el(tag, attrs, ...children) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of children) if (c != null) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { "Authorization": "Bearer " + token,
+                          "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  let data = null; try { data = await r.json(); } catch (_) {}
+  if (r.status === 401) { logout("令牌不正确或已失效"); throw new Error("unauthorized"); }
+  return { ok: r.ok, status: r.status, data };
+}
+
+function logout(msg) {
+  token = ""; sessionStorage.removeItem("emb_token");
+  if (es) es.close();
+  $("app").hidden = true; $("estop").hidden = true; $("login").hidden = false;
+  $("login-err").textContent = msg || "";
+}
+
+// ---------------- 状态渲染
+function renderAlert(ex, heading) {
+  const box = el("div", { class: "alert" + (ex.severity === "critical" ? "" : " warning") },
+    el("h3", {}, heading ? heading + "：" + ex.title : ex.title),
+    el("p", { style: "margin:4px 0" }, ex.advice),
+    el("span", { class: "code" }, ex.code));
+  const acts = el("div", { class: "row", style: "margin-top:8px" });
+  for (const a of ex.actions || []) {
+    if (a === "reset") acts.append(el("button", { type: "button", onclick: doReset }, ACTION_TEXT[a]));
+    else if (a === "relocalize") acts.append(el("button", { type: "button", onclick: doRelocalize }, ACTION_TEXT[a]));
+    else if (a === "call_help") acts.append(el("button", { type: "button", onclick: () => callHelp(ex) }, ACTION_TEXT[a]));
+  }
+  if (acts.childNodes.length) box.append(acts);
+  if (ex.detail) box.append(el("details", {}, el("summary", {}, "给工程师的详细信息"), el("code", {}, ex.detail)));
+  return box;
+}
+
+function renderStatus(s) {
+  lastStatus = s;
+  const st = $("state"); st.textContent = STATE_TEXT[s.state] || s.state; st.className = "pill s-" + s.state;
+  $("doing").textContent = s.current ? "正在做：" + s.current.instruction
+    : (s.queue.length ? `排队 ${s.queue.length} 条` : (s.state === "idle" ? "等待指令" : ""));
+  const b = s.battery;
+  if (b && b.soc != null) {
+    $("soc").textContent = `${Math.round(b.soc * 100)}%${b.charging ? "（充电中）" : ""}`;
+    $("socbar").style.width = Math.round(b.soc * 100) + "%";
+  }
+  if (s.pose && s.pose.x_m != null) $("pose").textContent = `(${s.pose.x_m.toFixed(2)}, ${s.pose.y_m.toFixed(2)}) m`;
+  $("loc").textContent = s.localization_score == null ? "—"
+    : (s.localization_score >= 0.6 ? "良好" : s.localization_score >= 0.4 ? "一般" : "较差") + `（${s.localization_score.toFixed(2)}）`;
+  const h = Object.values(s.holding || {}); $("holding").textContent = h.length ? h.join("、") : "空";
+  const alerts = $("alerts"); alerts.replaceChildren();
+  if (s.fault_explanation) alerts.append(renderAlert(s.fault_explanation));
+  for (const i of s.issues || []) if (i.severity === "warning") alerts.append(renderAlert(i.explanation));
+  const fault = s.state === "fault";
+  $("reset").hidden = !fault;
+  $("pause").hidden = s.paused || fault; $("resume").hidden = !s.paused;
+  for (const b of document.querySelectorAll("#task-form button, #places button, #examples button")) b.disabled = fault;
+  renderTasks(s);
+  drawMap();
+}
+
+function renderTasks(s) {
+  const ul = $("tasks"); ul.replaceChildren();
+  const all = [...(s.current ? [s.current] : []), ...s.queue.slice().reverse(), ...s.recent.slice().reverse()];
+  if (!all.length) { ul.append(el("li", { class: "muted" }, "还没有任务")); return; }
+  const seen = new Set();
+  for (const t of all) {
+    if (seen.has(t.id)) continue; seen.add(t.id);
+    const dur = t.finished_s && t.started_s ? `，${(t.finished_s - t.started_s).toFixed(0)} 秒` : "";
+    const li = el("li", {},
+      el("div", { class: "row" },
+        el("strong", { class: "grow" }, t.instruction),
+        el("span", { class: "t-" + t.status }, (TASK_TEXT[t.status] || t.status) + dur)));
+    if (t.status === "queued") li.querySelector(".row").append(
+      el("button", { type: "button", onclick: () => cancelTask(t.id), "aria-label": "取消任务：" + t.instruction }, "取消"));
+    const r = t.result;
+    if (r && r.notes && r.notes.length) li.append(el("p", { class: "muted", style: "margin:4px 0" }, r.notes.join("；")));
+    if (t.status === "needs_input" && r && r.clarification) {
+      li.append(el("p", { style: "margin:4px 0" }, "❓ " + r.clarification.question));
+      const opts = el("div", { class: "chips row", role: "group", "aria-label": r.clarification.question });
+      for (const o of r.clarification.options || [])
+        opts.append(el("button", { type: "button", onclick: () => answer(o.value) }, o.label));
+      li.append(opts);
+    }
+    if (t.status === "failed" && t.explanation) {
+      li.append(el("p", { style: "margin:4px 0" }, t.explanation.title + "。" + t.explanation.advice));
+      if ((t.explanation.actions || []).includes("retry"))
+        li.append(el("button", { type: "button", onclick: () => retryTask(t.id), "aria-label": "重试：" + t.instruction }, "重试"));
+      li.append(el("details", {}, el("summary", {}, t.explanation.code), el("code", {}, t.explanation.detail)));
+    }
+    ul.append(li);
+  }
+}
+
+// ---------------- 地图
+async function loadMap() {
+  const r = await api("GET", "/map"); if (!r.ok) return;
+  map = r.data;
+  const places = $("places"); places.replaceChildren();
+  for (const name of Object.keys(map.places))
+    places.append(el("button", { type: "button", onclick: () => submitTask(name === "home" ? "回家" : `去${name}`) }, placeName(name)));
+  const c = $("map"); const scale = Math.max(1, Math.floor(600 / Math.max(map.width, map.height)));
+  c.width = map.width * scale; c.height = map.height * scale; c.dataset.scale = scale;
+  drawMap();
+}
+
+function drawMap() {
+  if (!map) return;
+  const c = $("map"), g = c.getContext("2d"), k = +c.dataset.scale;
+  const css = getComputedStyle(document.documentElement);
+  g.fillStyle = css.getPropertyValue("--card"); g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = css.getPropertyValue("--muted");
+  map.rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === "#") g.fillRect(x * k, y * k, k, k); });
+  const toPx = (xm, ym) => [(xm - map.origin_xy_m[0]) / map.resolution_m * k,
+                            c.height - (ym - map.origin_xy_m[1]) / map.resolution_m * k];
+  g.font = `${Math.max(12, 4 * k)}px system-ui`; g.fillStyle = css.getPropertyValue("--ok");
+  for (const [name, p] of Object.entries(map.places)) {
+    const [px, py] = toPx(p.x_m, p.y_m); g.beginPath(); g.arc(px, py, 3 * k / 2 + 2, 0, 7); g.fill();
+    g.fillText(placeName(name), px + 6, py - 6);
+  }
+  const s = lastStatus;
+  if (s && s.pose && s.pose.x_m != null) {
+    const [px, py] = toPx(s.pose.x_m, s.pose.y_m), r = Math.max(6, 0.25 / map.resolution_m * k);
+    g.fillStyle = css.getPropertyValue("--accent"); g.beginPath(); g.arc(px, py, r, 0, 7); g.fill();
+    g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py);
+    g.lineTo(px + Math.cos(s.pose.yaw_rad) * r * 1.6, py - Math.sin(s.pose.yaw_rad) * r * 1.6); g.stroke();
+  }
+}
+
+// ---------------- 操作
+async function submitTask(text) {
+  const msg = $("task-msg"); msg.textContent = "";
+  const r = await api("POST", "/tasks", { instruction: text });
+  if (r.ok) { msg.textContent = "已加入：" + text; $("instr").value = ""; }
+  else if (r.data && r.data.error === "planning_failed")
+    msg.textContent = "没听懂这条指令。说清楚“拿什么”和“放到哪里”，例如“把杯子放到柜台上”。";
+  else if (r.status === 409) msg.textContent = "机器人需要先处理故障（见上方提示），然后再下任务。";
+  else msg.textContent = "没有成功：" + ((r.data && (r.data.detail || r.data.error)) || r.status);
+  refresh();
+}
+async function answer(value) {
+  const r = await api("POST", "/answer", { value });
+  $("task-msg").textContent = r.ok ? "收到，继续执行" : "回答没有成功：" + ((r.data && (r.data.detail || r.data.error)) || r.status);
+  refresh();
+}
+async function loadWorld() {
+  const r = await api("GET", "/world"); if (!r.ok) { $("world-sec").hidden = true; return; }
+  $("world-sec").hidden = false;
+  const ul = $("world"); ul.replaceChildren();
+  const objs = r.data.objects || [];
+  if (!objs.length) { ul.append(el("li", { class: "muted" }, "还没看到东西（让机器人去各个台面看看）")); return; }
+  for (const o of objs) ul.append(el("li", {}, el("span", { class: "grow" }, o.description + (o.held_by ? "（在手里）" : "")),
+    el("span", { class: "muted" }, " " + o.id)));
+}
+async function retryTask(id) { const r = await api("POST", `/tasks/${encodeURIComponent(id)}/retry`); if (!r.ok) $("task-msg").textContent = "无法重试：" + ((r.data && r.data.error) || r.status); refresh(); }
+async function cancelTask(id) { await api("DELETE", `/tasks/${encodeURIComponent(id)}`); refresh(); }
+async function doReset() {
+  $("doing").textContent = "正在复位（重新自检和定位）…";
+  const r = await api("POST", "/reset", {}); refresh();
+  if (!r.ok) $("task-msg").textContent = "复位没有成功，请按上方提示处理后再试。";
+}
+async function doRelocalize() {
+  if (!map) return;
+  const opts = Object.keys(map.places).map((k) => `${placeName(k)}（${k}）`).join("、");
+  const input = (prompt("机器人现在在哪个地点附近？输入名称，可选：" + opts, placeName("home")) || "").trim();
+  const name = Object.keys(map.places).find((k) => k === input || placeName(k) === input);
+  if (!name) { if (input) $("task-msg").textContent = "没有这个地点：" + input; return; }
+  const p = map.places[name]; const r = await api("POST", "/relocalize", p);
+  $("task-msg").textContent = r.ok ? "定位成功" : "定位没有成功：请把机器人推得更靠近该地点再试。";
+  if (r.ok && lastStatus && lastStatus.state === "fault") await doReset();
+  refresh();
+}
+function callHelp(ex) {
+  const text = `机器人需要帮助：${ex.title}（${ex.code}）\n${ex.detail || ""}\n时间：${new Date().toLocaleString()}`;
+  navigator.clipboard?.writeText(text).then(() => alert("故障信息已复制，请发送给工程师。"), () => alert(text));
+}
+async function refresh() { try { const r = await api("GET", "/status"); if (r.ok) renderStatus(r.data); } catch (_) {} }
+
+// ---------------- 事件流（断线自动重连，退化为轮询）
+function connect() {
+  if (es) es.close();
+  es = new EventSource("/events/stream?token=" + encodeURIComponent(token));
+  es.addEventListener("status", (e) => { $("conn").textContent = "已连接"; renderStatus(JSON.parse(e.data)); });
+  es.addEventListener("task_finished", (e) => {
+    const ev = JSON.parse(e.data);
+    $("doing").textContent = ev.status === "succeeded" ? "完成：" + ev.instruction
+      : "失败：" + ev.instruction + (ev.explanation ? "（" + ev.explanation.title + "）" : "");
+    refresh();
+  });
+  for (const k of ["state", "task_queued", "task_started", "task_cancelled", "relocalize", "question"]) es.addEventListener(k, refresh);
+  es.addEventListener("service", (e) => {   // 换层等待：显示"已到达"按钮
+    const ev = JSON.parse(e.data); if (ev.event === "floor_transition") $("floor-arrived").hidden = false;
+  });
+  for (const k of ["routine_fired", "routine_skipped", "map_change", "slo_alert"]) es.addEventListener(k, loadNotes);
+  es.addEventListener("task_finished", loadWorld);
+  es.onerror = () => { $("conn").textContent = "连接中断，正在重连…"; };
+}
+
+async function start() {
+  $("login").hidden = true; $("app").hidden = false; $("estop").hidden = false;
+  await refresh(); if (!lastStatus) return;
+  loadMap(); loadWorld(); connect(); loadProduct();
+  setInterval(() => { if (!es || es.readyState !== 1) refresh(); }, 3000);
+}
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const user = $("user").value.trim(), secret = $("token").value;
+  if (user) {   // 账号登录：口令换会话令牌（口令本身不存浏览器）
+    const r = await fetch("/login", { method: "POST", headers: { "Content-Type": "application/json" },
+                                      body: JSON.stringify({ user, password: secret }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { $("login-err").textContent = d.detail || "登录失败"; return; }
+    token = d.token;
+  } else token = secret.trim();
+  $("token").value = "";
+  sessionStorage.setItem("emb_token", token); start();
+});
+
+// ---------------- 产品功能：通知、例行任务、地图变化、换层、远程接管
+let noteSeq = 0, tkToken = "", tkTimer = null;
+async function loadNotes() {
+  const r = await api("GET", "/notifications?since=" + noteSeq).catch(() => null);
+  if (!r || !r.ok) return;
+  $("notes-sec").hidden = false;
+  for (const n of r.data) {
+    noteSeq = Math.max(noteSeq, n.id);
+    $("notes").prepend(el("li", {}, el("strong", {}, n.title), " ", el("span", { class: "muted" }, n.body || "")));
+  }
+  while ($("notes").children.length > 20) $("notes").lastChild.remove();
+}
+async function loadRoutines() {
+  const r = await api("GET", "/routines").catch(() => null);
+  if (!r || !r.ok) return;
+  $("routines-sec").hidden = false; $("routines").replaceChildren();
+  const DAYS = { daily: "每天" };
+  for (const x of r.data.routines) {
+    const del = el("button", { type: "button", onclick: async () => { await api("DELETE", "/routines/" + encodeURIComponent(x.id)); loadRoutines(); } }, "删除");
+    const tog = el("button", { type: "button", onclick: async () => { await api("POST", `/routines/${encodeURIComponent(x.id)}/${x.enabled ? "disable" : "enable"}`, {}); loadRoutines(); } }, x.enabled ? "停用" : "启用");
+    $("routines").append(el("li", {}, `${x.at || "每 " + x.every_min + " 分钟"} ${x.days.length === 7 ? "每天" : x.days.join(",")}：${x.instruction}${x.enabled ? "" : "（已停用）"} `, tog, " ", del));
+  }
+}
+$("routine-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const r = await api("POST", "/routines", { instruction: $("r-instr").value.trim(), at: $("r-at").value, days: $("r-days").value });
+  $("routine-msg").textContent = r.ok ? "已添加" : "添加失败：" + ((r.data && (r.data.detail || r.data.error)) || r.status);
+  loadRoutines();
+});
+async function checkMapChanges() {
+  const r = await api("GET", "/map/changes").catch(() => null);
+  $("map-apply").hidden = !(r && r.ok && r.data.count > 0);
+  if (!$("map-apply").hidden) $("map-apply").textContent = `确认地图变化（${r.data.count} 格：家具可能挪过）`;
+}
+$("map-apply").addEventListener("click", async () => {
+  const r = await api("POST", "/map/changes/apply", {});
+  alert(r.ok ? `已更新地图（${r.data.applied} 格）` : "现在不能更新：" + ((r.data && r.data.detail) || r.status));
+  checkMapChanges(); loadMap();
+});
+$("floor-arrived").addEventListener("click", async () => { await api("POST", "/floor/arrived", {}); $("floor-arrived").hidden = true; });
+async function tkSend(cmd) { if (tkToken) await api("POST", "/takeover/cmd", { takeover_token: tkToken, cmd }).catch(() => {}); }
+$("tk-start").addEventListener("click", async () => {
+  const r = await api("POST", "/takeover/start", {});
+  if (!r.ok) { alert("不能接管：" + ((r.data && r.data.detail) || r.status)); return; }
+  tkToken = r.data.takeover_token; $("tk-start").hidden = true; $("tk-end").hidden = false; $("tk-pad").hidden = false;
+});
+$("tk-end").addEventListener("click", async () => {
+  await api("POST", "/takeover/end", { takeover_token: tkToken }); tkToken = "";
+  $("tk-start").hidden = false; $("tk-end").hidden = true; $("tk-pad").hidden = true;
+});
+$("tk-stow").addEventListener("click", () => tkSend({ type: "stow" }));
+for (const b of document.querySelectorAll("#tk-pad [data-v]")) {
+  const [vx, vy, wz] = b.dataset.v.split(",").map(Number);
+  const go = (e) => { e.preventDefault(); clearInterval(tkTimer); tkSend({ type: "base", vx, vy, wz });
+                      tkTimer = setInterval(() => tkSend({ type: "base", vx, vy, wz }), 200); };
+  const stop = () => { clearInterval(tkTimer); tkTimer = null; tkSend({ type: "stop" }); };
+  b.addEventListener("pointerdown", go); b.addEventListener("pointerup", stop); b.addEventListener("pointerleave", stop);
+  b.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") go(e); });
+  b.addEventListener("keyup", stop);
+}
+async function loadProduct() {
+  const me = await api("GET", "/me").catch(() => null);
+  const role = me && me.ok ? me.data.role : "viewer";
+  const op = role === "operator" || role === "admin";
+  $("takeover-sec").hidden = !op;
+  loadNotes(); loadRoutines(); if (op) checkMapChanges();
+  setInterval(loadNotes, 10000); if (op) setInterval(checkMapChanges, 60000);
+}
+$("task-form").addEventListener("submit", (e) => { e.preventDefault(); const t = $("instr").value.trim(); if (t) submitTask(t); });
+$("estop").addEventListener("click", async () => { await api("POST", "/estop", { reason: "operator_console" }); refresh(); });
+$("pause").addEventListener("click", async () => { await api("POST", "/pause", {}); refresh(); });
+$("resume").addEventListener("click", async () => { await api("POST", "/resume", {}); refresh(); });
+$("reset").addEventListener("click", doReset);
+for (const t of EXAMPLES) $("examples").append(el("button", { type: "button", onclick: () => submitTask(t) }, t));
+document.addEventListener("keydown", (e) => {   // 键盘急停：Esc 连按两次（防误触）
+  if (e.key !== "Escape" || $("app").hidden) return;
+  const now = Date.now(); if (now - (window._esc || 0) < 800) $("estop").click(); window._esc = now;
+});
+if (token) start(); else logout();
+</script>
+</body>
+</html>

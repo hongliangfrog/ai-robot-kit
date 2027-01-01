@@ -1,0 +1,17 @@
+[project]
+name = "emb-mapping"
+version = "1.3.1"
+description = "L2 空间感知：轨迹评测（TUM、Umeyama、ATE / RPE）、定位器适配、物体级语义地图"
+requires-python = ">=3.10"
+dependencies = [
+  "emb-core",
+  "numpy>=1.24,<3",
+  "scipy>=1.10,<2",        # RGB-D 像素检测的连通域分割（ndimage.label）
+]
+
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/emb_mapping"]

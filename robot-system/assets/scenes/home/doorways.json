@@ -1,0 +1,53 @@
+{
+ "robot": "WDH-1S",
+ "footprint_width_m": 0.65,
+ "required_width_m": 0.71,
+ "doorways": [
+  {
+   "name": "Door_Master_Leaf",
+   "room": "corridor",
+   "width_m": 0.71,
+   "clearance_per_side_m": 0.03,
+   "passable": true
+  },
+  {
+   "name": "Door_X_Leaf",
+   "room": "corridor",
+   "width_m": 0.71,
+   "clearance_per_side_m": 0.03,
+   "passable": true
+  },
+  {
+   "name": "Door_Kids_Leaf",
+   "room": "corridor",
+   "width_m": 0.71,
+   "clearance_per_side_m": 0.03,
+   "passable": true
+  },
+  {
+   "name": "Door_Bath_Leaf",
+   "room": "corridor",
+   "width_m": 0.66,
+   "clearance_per_side_m": 0.005,
+   "passable": false
+  },
+  {
+   "name": "Door_EnSuite_Leaf",
+   "room": "bedroom_master",
+   "width_m": 0.66,
+   "clearance_per_side_m": 0.005,
+   "passable": false
+  },
+  {
+   "name": "Door_Storage_Leaf",
+   "room": "storage",
+   "width_m": 0.86,
+   "clearance_per_side_m": 0.105,
+   "passable": true
+  }
+ ],
+ "blocked": [
+  "Door_Bath_Leaf",
+  "Door_EnSuite_Leaf"
+ ]
+}

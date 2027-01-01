@@ -1,0 +1,62 @@
+# 客餐厅场景 → MuJoCo：餐桌抓取放置（ADR-0019）。
+# 由 tools/build_mjcf_scene.py 读取，生成 assets/scenes/living_room/living_room_dining.xml。
+source: ../../assets/scenes/living_room/scene.json
+output: ../../assets/scenes/living_room/living_room_dining.xml
+robot: ../../assets/robots/so101/so101_approx.xml
+model_name: living_room_dining
+
+# 机器人工作区：餐桌周围。区域外的物体只保留可见几何（不碰撞）或丢弃，控制接触对数量。
+workspace:
+  center_xy_m: [2.0, 8.7]
+  collide_radius_m: 1.6       # 此范围内的静态物体参与碰撞
+  visual_radius_m: 6.0        # 此范围内的物体保留可见几何（相机能看到）；更远的丢弃
+  min_half_extent_m: 0.006    # 最小半尺寸小于此值的碎件丢弃（插座、笔、砖缝线等）
+
+# 丢弃的 Collection / 名称前缀：天花板层（头部相机看不到）、灯具发光片、玻璃
+drop_collections: [Ceiling]
+drop_prefixes: [Chandelier_, Pendant_, Plank_Groove, Crown_, Balcony_Glass, WinN_Glass, Slider_Glass,
+                Radiator_, Garment, Bike_, Guitar, Wine]
+# 只可见、不碰撞的前缀（布料、薄装饰）
+visual_only_prefixes: [Curtain_, Art, WallClock_, DT_Cloth, Blanket_, Jacket_, FloorMat, Cushion_]
+
+# SO-101 装在餐桌东侧桌边，面朝西（-X）
+robot_base:
+  pos_m: [2.58, 8.62, 0.75]
+  yaw_deg: 180
+
+# 移除 Blender 中原有的桌面杂物（它们会挡住工作区），由任务自己放置可抓取物体
+remove_objects: [DT_Laptop, DT_Laptop_Lid, DT_Bag, DT_Box, DT_Cup, DT_Cloth]
+
+# 新增可抓取物体（freejoint）。位置为初始值，任务 reset 时按评测条件重新放置
+objects:
+  cube:
+    geom: box
+    half_extents_m: [0.015, 0.015, 0.015]
+    pos_m: [2.36, 8.62, 0.765]
+    mass_kg: 0.03
+    rgba: [0.85, 0.2, 0.2, 1]
+    friction: [1.0, 0.005, 0.0001]
+  bowl:
+    geom: tray                 # 开口盒近似：底板 + 四壁
+    half_extents_m: [0.045, 0.045, 0.02]
+    wall_m: 0.004
+    pos_m: [2.32, 8.78, 0.755]
+    mass_kg: 0.12
+    rgba: [0.2, 0.4, 0.85, 1]
+
+# 相机：头部相机按机器人位置新加；Blender 中的 Cam_A 保留作为展示视角
+cameras:
+  head_cam:
+    pos_m: [2.9, 8.62, 1.25]
+    lookat_m: [2.3, 8.66, 0.75]
+    fovy_deg: 60
+  scene_cam:
+    from_blender: Cam_A
+
+# 灯光：Blender 中的 Area / Point 光源数量多，保留最强的若干个
+max_lights: 6
+keyframe:
+  name: home
+  arm_qpos: [0.0, -0.6, 1.2, 0.9, 0.0, 1.0]
+  # 夹爪两指滑块（finger_left / finger_right = 0.022 m/rad × gripper），见 so101_approx.xml
+  extra_qpos: [0.022, 0.022]

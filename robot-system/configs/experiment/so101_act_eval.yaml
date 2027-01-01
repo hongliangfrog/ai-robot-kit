@@ -1,0 +1,12 @@
+# SO-101 真机 ACT 评测（未验证）。真机任务（人工复位 / 人工判定）在真机阶段实现后替换 task。
+defaults:
+  - robot: so101_single
+  - policy: lerobot_act
+
+name: so101_act_eval
+sim: false
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.0333333
+  timeout_s: 30.0
+  max_action_age_s: 0.2

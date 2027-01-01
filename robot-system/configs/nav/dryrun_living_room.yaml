@@ -1,0 +1,20 @@
+# 无硬件干跑 L4（ADR-0030）：真机导航配置（home_real_nav：限速、局部规划、路径检查、guarded 定位输出）
+# 换成客餐厅地图与地点。地图由 tools/make_dryrun_map.py 从仿真场景生成；地点、放置目标抄自 living_room.yaml。
+extends: home_real_nav
+map:
+  pgm: maps/dryrun_living_room.yaml
+places:
+  home: {x_m: 1.95, y_m: 3.0, yaw_rad: 1.5708}
+  table: {x_m: 2.46, y_m: 8.0, yaw_rad: 1.5708}
+  counter: {x_m: 0.92, y_m: 7.42, yaw_rad: 3.1416}
+  desk: {x_m: 1.05, y_m: 2.35, yaw_rad: 3.1416}
+  sofa: {x_m: 2.6, y_m: 2.0, yaw_rad: 0.0}
+  charger: {x_m: 3.2, y_m: 6.65, yaw_rad: 0.0}
+  tv: {x_m: 1.02, y_m: 1.6, yaw_rad: 3.1416}
+  desk_work: {x_m: 1.0, y_m: 2.9, yaw_rad: 3.1416}
+place_targets:
+  bowl: {height_m: 0.0, object: bowl}
+  table: {xyz_m: [2.36, 8.44, 0.75]}
+  counter: {xyz_m: [0.5, 7.28, 0.92]}
+perception:
+  catalog: living_room_objects

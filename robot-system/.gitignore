@@ -1,0 +1,42 @@
+# 运行产物与构建
+outputs/
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# 环境
+.venv/
+.env
+*.env.local
+
+# 数据、权重、录制（放在仓库外的 $EMB_DATA_DIR）
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.onnx
+*.engine
+*.mcap
+*.bag
+*.npz
+!packages/emb_runtime/tests/data/*.onnx
+
+# Blender 自动备份与渲染输出
+*.blend1
+*.blend2
+assets/scenes/**/renders/
+
+# 编辑器 / 系统
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.swp

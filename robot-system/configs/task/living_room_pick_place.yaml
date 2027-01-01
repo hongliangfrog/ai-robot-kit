@@ -1,0 +1,23 @@
+# 客餐厅餐桌：把方块放进碗里（评测协议写定后不改，需要改就新建文件）。
+# 坐标为世界坐标（Blender 场景坐标，米）；机器人基座在 (2.58, 8.62, 0.75)，面朝 -X。
+type: sim_pick_place
+arm: main
+object: cube
+target: bowl
+initial_q_rad: [0.0, -0.6, 1.2, 0.9, 0.0, 1.0]
+success_radius_m: 0.04
+success_height_m: 0.06
+hold_steps: 5
+drop_height_m: 0.6            # 物体低于桌面（0.75 m）一段即判掉落
+workspace_radius_m: 12.0      # 世界坐标下不按原点半径判断出界
+protocol:
+  trials_per_condition: 20
+  seed: 0
+  shuffle: true
+  conditions:
+    - name: seen_center
+      params: {object_xy_m: [2.36, 8.62], object_noise_m: 0.01}
+    - name: seen_left
+      params: {object_xy_m: [2.38, 8.54], object_noise_m: 0.01}
+    - name: unseen_far
+      params: {object_xy_m: [2.30, 8.58], object_noise_m: 0.01}

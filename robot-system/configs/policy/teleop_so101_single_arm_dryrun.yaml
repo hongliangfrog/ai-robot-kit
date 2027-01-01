@@ -1,0 +1,17 @@
+# 仅供无硬件干跑（ADR-0029）：主臂是假设备（emb_hal.fakes），各关节按正弦摆动扮演操作员；标定值为标称值，禁止用于真机。
+# 与 teleop_so101_single_arm.yaml 只差设备类型、标定值和 motion_*。
+type: leader_follower
+leader:
+  type: fake_so101
+  port: /dev/so101_leader
+  role: leader
+  device_id: so101_leader
+  lower_rad: [-1.95, -1.75, -1.55, -1.75, -2.75, 0.0]
+  upper_rad: [1.95, 1.75, 1.55, 1.75, 2.75, 1.2]
+  joint_signs: [1, 1, 1, 1, 1, 1]
+  joint_offsets_rad: [0, 0, 0, 0, 0, 0]
+  require_zero_calibration: true
+  gripper_range_rad: [0.0, 1.2]
+  motion_deg: 20.0
+  motion_period_s: 3.0
+dt_s: 0.0333333

@@ -1,0 +1,32 @@
+# 客餐厅场景（Blender 建模 → tools/build_mjcf_scene.py 生成）中的 SO-101，装在餐桌东侧。
+# MuJoCo 物理仿真；需要 MuJoCo（EGL 离屏渲染：MUJOCO_GL=egl）。
+type: assembly
+arms:
+  main:
+    type: mujoco
+    model_path: ../assets/scenes/living_room/living_room_dining.xml
+    joint_names: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]
+    scene:
+      objects: [cube, bowl]
+      base_body: base
+      keyframe: home
+      spawn_jitter_m: 0.0
+      light_jitter: 0.2
+      friction_range: [0.8, 1.2]
+      chain: sim_so101
+      gripper: {joint: gripper, open_rad: 1.0, closed_rad: 0.0}
+cameras:
+  head:
+    type: mujoco
+    model_path: ../assets/scenes/living_room/living_room_dining.xml
+    camera: head_cam
+    width: 224
+    height: 224
+  wrist:
+    type: mujoco
+    model_path: ../assets/scenes/living_room/living_room_dining.xml
+    camera: wrist_cam
+    width: 224
+    height: 224
+safety:
+  main: sim_so101

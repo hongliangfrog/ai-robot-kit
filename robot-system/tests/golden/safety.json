@@ -1,0 +1,701 @@
+{
+ "schema_version": 1,
+ "scenarios": [
+  {
+   "config": {
+    "schema_version": 1,
+    "joint_limits": {
+     "lower_rad": [
+      -1.0,
+      -1.0
+     ],
+     "upper_rad": [
+      1.0,
+      1.0
+     ],
+     "margin_rad": 0.05
+    },
+    "velocity_limits": {
+     "max_rad_s": [
+      2.0,
+      1.0
+     ]
+    },
+    "workspace": {
+     "chain": {
+      "name": "planar2",
+      "joints": [
+       {
+        "name": "j1",
+        "xyz_m": [
+         0,
+         0,
+         0
+        ],
+        "rpy_rad": [
+         0,
+         0,
+         0
+        ],
+        "axis": [
+         0,
+         0,
+         1
+        ]
+       },
+       {
+        "name": "j2",
+        "xyz_m": [
+         0.5,
+         0,
+         0
+        ],
+        "rpy_rad": [
+         0,
+         0,
+         0
+        ],
+        "axis": [
+         0,
+         0,
+         1
+        ]
+       }
+      ],
+      "tool": {
+       "xyz_m": [
+        0.3,
+        0,
+        0
+       ],
+       "rpy_rad": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     "min_xyz_m": [
+      -0.9,
+      -0.9,
+      -0.1
+     ],
+     "max_xyz_m": [
+      0.9,
+      0.9,
+      0.1
+     ]
+    },
+    "effort_limits": {
+     "max_abs_nm": [
+      1.0,
+      1.0
+     ]
+    }
+   },
+   "control_period_s": 0.1,
+   "steps": [
+    {
+     "cmd": [
+      0.1,
+      0.05
+     ],
+     "q": [
+      0.0,
+      0.0
+     ],
+     "expected": {
+      "level": "OK",
+      "hold": false,
+      "position": [
+       0.1,
+       0.05
+      ],
+      "reasons": [],
+      "latched": false
+     }
+    },
+    {
+     "cmd": [
+      2.0,
+      0.0
+     ],
+     "q": [
+      0.9,
+      0.0
+     ],
+     "expected": {
+      "level": "CLAMPED",
+      "hold": false,
+      "position": [
+       0.95,
+       0.0
+      ],
+      "reasons": [
+       "joint_limit:0"
+      ],
+      "latched": false
+     }
+    },
+    {
+     "cmd": [
+      0.5,
+      -0.5
+     ],
+     "q": [
+      0.0,
+      0.0
+     ],
+     "expected": {
+      "level": "CLAMPED",
+      "hold": false,
+      "position": [
+       0.2,
+       -0.1
+      ],
+      "reasons": [
+       "velocity_limit:0",
+       "velocity_limit:1"
+      ],
+      "latched": false
+     }
+    },
+    {
+     "cmd": [
+      0.9,
+      0.9
+     ],
+     "q": [
+      0.9,
+      0.9
+     ],
+     "effort": [
+      0.2,
+      0.3
+     ],
+     "expected": {
+      "level": "OK",
+      "hold": false,
+      "position": [
+       0.9,
+       0.9
+      ],
+      "reasons": [],
+      "latched": false
+     }
+    },
+    {
+     "cmd": [
+      0.3,
+      0.2
+     ],
+     "q": [
+      0.3,
+      0.2
+     ],
+     "effort": [
+      0.2,
+      -1.5
+     ],
+     "expected": {
+      "level": "ESTOP",
+      "hold": true,
+      "position": [
+       0.3,
+       0.2
+      ],
+      "reasons": [
+       "effort:1"
+      ],
+      "latched": true
+     }
+    },
+    {
+     "cmd": [
+      0.3,
+      0.2
+     ],
+     "q": [
+      0.3,
+      0.2
+     ],
+     "expected": {
+      "level": "ESTOP",
+      "hold": true,
+      "position": [
+       0.3,
+       0.2
+      ],
+      "reasons": [
+       "latched"
+      ],
+      "latched": true
+     }
+    },
+    {
+     "cmd": [
+      0.3,
+      0.2
+     ],
+     "q": [
+      0.3,
+      0.2
+     ],
+     "reset_before": true,
+     "expected": {
+      "level": "OK",
+      "hold": false,
+      "position": [
+       0.3,
+       0.2
+      ],
+      "reasons": [],
+      "latched": false
+     }
+    },
+    {
+     "cmd": [
+      5.0,
+      5.0
+     ],
+     "q": [
+      0.1,
+      0.1
+     ],
+     "hold": true,
+     "expected": {
+      "level": "OK",
+      "hold": true,
+      "position": [
+       5.0,
+       5.0
+      ],
+      "reasons": [],
+      "latched": false
+     }
+    }
+   ]
+  },
+  {
+   "config": {
+    "schema_version": 1,
+    "workspace": {
+     "chain": {
+      "name": "planar2",
+      "joints": [
+       {
+        "name": "j1",
+        "xyz_m": [
+         0,
+         0,
+         0
+        ],
+        "rpy_rad": [
+         0,
+         0,
+         0
+        ],
+        "axis": [
+         0,
+         0,
+         1
+        ]
+       },
+       {
+        "name": "j2",
+        "xyz_m": [
+         0.5,
+         0,
+         0
+        ],
+        "rpy_rad": [
+         0,
+         0,
+         0
+        ],
+        "axis": [
+         0,
+         0,
+         1
+        ]
+       }
+      ],
+      "tool": {
+       "xyz_m": [
+        0.3,
+        0,
+        0
+       ],
+       "rpy_rad": [
+        0,
+        0,
+        0
+       ]
+      }
+     },
+     "min_xyz_m": [
+      0.5,
+      -1.0,
+      -0.1
+     ],
+     "max_xyz_m": [
+      1.0,
+      1.0,
+      0.1
+     ]
+    }
+   },
+   "control_period_s": 0.1,
+   "steps": [
+    {
+     "cmd": [
+      0.1,
+      0.1
+     ],
+     "q": [
+      0.0,
+      0.0
+     ],
+     "expected": {
+      "level": "OK",
+      "hold": false,
+      "position": [
+       0.1,
+       0.1
+      ],
+      "reasons": [],
+      "latched": false
+     }
+    },
+    {
+     "cmd": [
+      2.5,
+      0.0
+     ],
+     "q": [
+      0.1,
+      0.2
+     ],
+     "expected": {
+      "level": "ESTOP",
+      "hold": true,
+      "position": [
+       0.1,
+       0.2
+      ],
+      "reasons": [
+       "workspace"
+      ],
+      "latched": true
+     }
+    },
+    {
+     "cmd": [
+      0.0,
+      0.0
+     ],
+     "q": [
+      0.1,
+      0.2
+     ],
+     "reset_before": true,
+     "expected": {
+      "level": "OK",
+      "hold": false,
+      "position": [
+       0.0,
+       0.0
+      ],
+      "reasons": [],
+      "latched": false
+     }
+    }
+   ]
+  },
+  {
+   "config": {
+    "schema_version": 1,
+    "description": "三关节仿真臂的安全配置（限位比设备硬限位内缩，方案 6.4.5）",
+    "joint_limits": {
+     "lower_rad": [
+      -3.0,
+      -1.8,
+      -2.4
+     ],
+     "upper_rad": [
+      3.0,
+      1.8,
+      2.4
+     ],
+     "margin_rad": 0.1
+    },
+    "velocity_limits": {
+     "max_rad_s": [
+      1.5,
+      1.5,
+      1.5
+     ]
+    },
+    "workspace": {
+     "chain": {
+      "name": "sim_arm3",
+      "base_frame": "base",
+      "tip_frame": "tcp",
+      "joints": [
+       {
+        "name": "j1",
+        "xyz_m": [
+         0.0,
+         0.0,
+         0.1
+        ],
+        "rpy_rad": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "axis": [
+         0,
+         0,
+         1
+        ]
+       },
+       {
+        "name": "j2",
+        "xyz_m": [
+         0.0,
+         0.0,
+         0.05
+        ],
+        "rpy_rad": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "axis": [
+         0,
+         1,
+         0
+        ]
+       },
+       {
+        "name": "j3",
+        "xyz_m": [
+         0.25,
+         0.0,
+         0.0
+        ],
+        "rpy_rad": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "axis": [
+         0,
+         1,
+         0
+        ]
+       }
+      ],
+      "tool": {
+       "xyz_m": [
+        0.2,
+        0.0,
+        0.0
+       ],
+       "rpy_rad": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      }
+     },
+     "min_xyz_m": [
+      -0.6,
+      -0.6,
+      -0.1
+     ],
+     "max_xyz_m": [
+      0.6,
+      0.6,
+      0.7
+     ]
+    }
+   },
+   "control_period_s": 0.03333333333333333,
+   "steps": [
+    {
+     "cmd": [
+      0.2,
+      0.1,
+      -0.1
+     ],
+     "q": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "expected": {
+      "level": "CLAMPED",
+      "hold": false,
+      "position": [
+       0.05,
+       0.05,
+       -0.05
+      ],
+      "reasons": [
+       "velocity_limit:0",
+       "velocity_limit:1",
+       "velocity_limit:2"
+      ],
+      "latched": false
+     }
+    },
+    {
+     "cmd": [
+      3.5,
+      0.0,
+      0.0
+     ],
+     "q": [
+      2.85,
+      0.0,
+      0.0
+     ],
+     "expected": {
+      "level": "CLAMPED",
+      "hold": false,
+      "position": [
+       2.9,
+       0.0,
+       0.0
+      ],
+      "reasons": [
+       "joint_limit:0"
+      ],
+      "latched": false
+     }
+    },
+    {
+     "cmd": [
+      0.0,
+      1.6,
+      2.2
+     ],
+     "q": [
+      0.0,
+      1.6,
+      2.2
+     ],
+     "expected": {
+      "level": "OK",
+      "hold": false,
+      "position": [
+       0.0,
+       1.6,
+       2.2
+      ],
+      "reasons": [],
+      "latched": false
+     }
+    }
+   ]
+  },
+  {
+   "config": {
+    "schema_version": 1,
+    "speed_scale": 0.5,
+    "velocity_limits": {
+     "max_rad_s": [
+      2.0,
+      1.0
+     ]
+    },
+    "effort_limits": {
+     "max_abs_nm": [
+      1.0,
+      1.0
+     ],
+     "require_effort": true
+    }
+   },
+   "control_period_s": 0.1,
+   "steps": [
+    {
+     "cmd": [
+      0.5,
+      0.5
+     ],
+     "q": [
+      0.0,
+      0.0
+     ],
+     "effort": [
+      0.1,
+      0.1
+     ],
+     "expected": {
+      "level": "CLAMPED",
+      "hold": false,
+      "position": [
+       0.1,
+       0.05
+      ],
+      "reasons": [
+       "velocity_limit:0",
+       "velocity_limit:1"
+      ],
+      "latched": false
+     }
+    },
+    {
+     "cmd": [
+      0.01,
+      0.01
+     ],
+     "q": [
+      0.0,
+      0.0
+     ],
+     "expected": {
+      "level": "ESTOP",
+      "hold": true,
+      "position": [
+       0.0,
+       0.0
+      ],
+      "reasons": [
+       "effort_missing"
+      ],
+      "latched": true
+     }
+    },
+    {
+     "cmd": [
+      0.01,
+      0.01
+     ],
+     "q": [
+      0.0,
+      0.0
+     ],
+     "effort": [
+      0.1,
+      0.1
+     ],
+     "reset_before": true,
+     "expected": {
+      "level": "OK",
+      "hold": false,
+      "position": [
+       0.01,
+       0.01
+      ],
+      "reasons": [],
+      "latched": false
+     }
+    }
+   ]
+  }
+ ]
+}

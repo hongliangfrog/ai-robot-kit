@@ -1,0 +1,122 @@
+# 需求与追溯（迭代 v73）：每条产品需求 → 实现位置 → 验证证据。
+#
+# id 规则：SAF 安全 / NAV 导航 / MAN 操作 / LOC 定位 / OPS 运维 / HW 硬件 / UX 交互。
+# verify：仓库内的测试文件或工具（测试 tests/tools/test_tools_traceability.py 检查它们存在）。
+# level：unit（单元 / 替身）| sim（仿真整机）| hil（真机测试骨架，尚未执行）。
+schema_version: 1
+requirements:
+  - id: SAF-001
+    text: 急停后所有执行器立即停止，需人工复位才能恢复
+    impl: [packages/emb_safety/src/emb_safety/estop.py]
+    verify: [packages/emb_safety/tests]
+    level: unit
+  - id: SAF-002
+    text: 上层软件卡死时，独立安全监督在心跳超时后锁存并急停
+    impl: [packages/emb_safety/src/emb_safety/supervisor.py, packages/emb_apps/src/emb_apps/assembly.py]
+    verify: [tools/fault_drill.py]
+    level: sim
+  - id: SAF-003
+    text: 激光静默失效（无回波）时底盘停车，不把"没有回波"当作"前方空旷"
+    impl: [packages/emb_safety/src/emb_safety/lidar_validity.py, packages/emb_apps/src/emb_apps/nav_awareness.py]
+    verify: [packages/emb_safety/tests/test_safety_lidar_validity.py, packages/emb_apps/tests/test_apps_lidar_silent.py]
+    level: unit
+  - id: SAF-004
+    text: 人员接近时按 ISO/TS 15066 速度与分离监控降速
+    impl: [packages/emb_safety/src/emb_safety/ssm.py]
+    verify: [packages/emb_apps/tests/test_apps_lidar_silent.py]
+    level: unit
+  - id: SAF-005
+    text: 安全链关节限位与速度不得宽于硬件额定
+    impl: [packages/emb_core/src/emb_core/hardware.py]
+    verify: [packages/emb_core/tests/test_core_hardware.py]
+    level: unit
+  - id: SAF-006
+    text: 力传感器过载后力控动作立即中止，卸载后人工复位
+    impl: [packages/emb_hal/src/emb_hal/ft_sensor.py, packages/emb_apps/src/emb_apps/humanoid.py]
+    verify: [packages/emb_hal/tests/test_hal_ft_overload.py, packages/emb_apps/tests/test_apps_force_wiring.py]
+    level: unit
+  - id: SAF-007
+    text: 所有真机底盘驱动满足同一套失效语义（超时刹停、数据过期报错、故障锁存）
+    impl: [packages/emb_core/src/emb_core/testing/contracts.py]
+    verify: [packages/emb_hal/tests/test_hal_plug_contracts.py, tests/hil/test_hil_wheeled_humanoid.py]
+    level: unit
+  - id: SAF-008
+    text: 安全组件被关闭或移除时，夜间回归失败
+    impl: [packages/emb_eval/src/emb_eval/manifest_diff.py]
+    verify: [packages/emb_eval/tests/test_eval_manifest_diff.py]
+    level: unit
+  - id: NAV-001
+    text: 按命名地点导航，终点误差 ≤ 3 cm（仿真）
+    impl: [packages/emb_skills/src/emb_skills/navigation.py]
+    verify: [tools/eval_humanoid.py]
+    level: sim
+  - id: NAV-002
+    text: 被挡时依次执行恢复行为，不硬闯
+    impl: [packages/emb_apps/src/emb_apps/nav_awareness.py]
+    verify: [packages/emb_apps/tests/test_apps_integration_wiring.py]
+    level: unit
+  - id: NAV-003
+    text: 导航限速不得超过硬件整机限值
+    impl: [packages/emb_apps/src/emb_apps/assembly.py]
+    verify: [packages/emb_apps/tests/test_apps_assembly.py]
+    level: unit
+  - id: LOC-001
+    text: 定位误匹配跳变不进入导航；持续跳变判定为丢失并停车
+    impl: [packages/emb_mapping/src/emb_mapping/fused_localizer.py]
+    verify: [packages/emb_mapping/tests/test_mapping_fused_guard.py, tools/fault_drill.py]
+    level: unit
+  - id: LOC-002
+    text: 有 IMU 时陀螺仪航向融合进定位，静止时在线估计零偏
+    impl: [packages/emb_hal/src/emb_hal/imu.py]
+    verify: [packages/emb_hal/tests/test_hal_imu.py]
+    level: unit
+  - id: MAN-001
+    text: 自然语言取放指令端到端完成（仿真成功率 ≥ 80%）
+    impl: [packages/emb_apps/src/emb_apps/humanoid.py]
+    verify: [tools/eval_humanoid.py]
+    level: sim
+  - id: MAN-002
+    text: 双臂不互相碰撞（臂间距离检查）
+    impl: [packages/emb_core/src/emb_core/self_collision.py]
+    verify: [packages/emb_core/tests/test_core_bimanual.py]
+    level: unit
+  - id: MAN-003
+    text: 负载能力有依据（静力矩不超过舵机额定）
+    impl: [packages/emb_core/src/emb_core/statics.py]
+    verify: [packages/emb_core/tests/test_core_statics.py]
+    level: unit
+  - id: HW-001
+    text: 硬件尺寸只有一个来源，URDF / 仿真模型 / Blender / 尺寸表与之一致
+    impl: [configs/hardware/wheeled_humanoid.yaml, packages/emb_core/src/emb_core/hw_gen.py]
+    verify: [packages/emb_core/tests/test_core_hardware.py, packages/emb_core/tests/test_core_hw_gen.py]
+    level: unit
+  - id: HW-002
+    text: 头部相机能看到手臂前方工作台面
+    impl: [packages/emb_core/src/emb_core/sensor_geometry.py]
+    verify: [packages/emb_core/tests/test_core_sensor_geometry.py]
+    level: unit
+  - id: OPS-001
+    text: 每次运行可追溯到具体装配（指纹、清单、生效配置），诊断包自带
+    impl: [packages/emb_apps/src/emb_apps/assembly.py, packages/emb_apps/src/emb_apps/diagnostics.py]
+    verify: [packages/emb_apps/tests/test_apps_diag_assembly.py]
+    level: unit
+  - id: OPS-002
+    text: 配置写错（未知键 / 类型 / 版本）启动即报错
+    impl: [packages/emb_core/src/emb_core/schema.py]
+    verify: [packages/emb_apps/tests/test_apps_assembly.py]
+    level: unit
+  - id: OPS-003
+    text: 故障注入后可解释（非兜底错误码）并能恢复
+    impl: [packages/emb_eval/src/emb_eval/fault_scenarios.py]
+    verify: [packages/emb_eval/tests/test_eval_fault_scenarios.py, packages/emb_apps/tests/test_apps_fault_explain.py]
+    level: unit
+  - id: UX-001
+    text: 所有错误码有中英文说明与建议动作
+    impl: [packages/emb_apps/src/emb_apps/explain.py, packages/emb_apps/src/emb_apps/i18n.py]
+    verify: [packages/emb_apps/tests/test_apps_i18n_coverage.py]
+    level: unit
+  - id: UX-002
+    text: 控制台只展示当前可用的能力，不可用的给出原因
+    impl: [packages/emb_apps/src/emb_apps/capabilities.py]
+    verify: [packages/emb_apps/tests/test_apps_capabilities.py]
+    level: unit

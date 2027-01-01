@@ -1,0 +1,170 @@
+# CI 分级（方案 8.0.14）：
+# - 每次 push / PR：快速检查（Python 3.10 与 3.12、依赖规则、黄金用例、C++ 构建与测试）
+# - 合并到 main：额外跑 C++ sanitizer 构建与仿真评测冒烟
+# GPU / 真机测试不在 CI 中运行（make test-gpu / make test-hil 手动执行）。
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  schedule:
+    - cron: "0 18 * * *"      # 每天 UTC 18:00（北京时间 02:00）夜间回归评测
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: 安装
+        run: uv sync --all-packages --group dev --python ${{ matrix.python }}
+      - name: 格式（2026-10-29 全仓库一次性格式化后改为阻塞；该提交见 .git-blame-ignore-revs）
+        run: uv run ruff format --check .
+      - name: lint
+        run: uv run ruff check .
+      - name: 类型检查（存量错误不阻塞，新增错误阻塞；基线 tools/mypy_baseline.txt 只降不升）
+        run: uv run python tools/mypy_gate.py
+      - name: 依赖规则
+        run: uv run python tools/check_layers.py
+      - name: 黄金用例
+        run: |
+          uv run python tools/gen_golden.py --check
+          uv run python tools/gen_error_codes.py --check
+          uv run python tools/export_schema.py --check     # 迭代 v42：导航配置 JSON Schema 与代码一致
+          uv run python tools/hw_gen.py all --check        # 阶段 A′：URDF / 尺寸表 / Blender 参数与硬件描述一致
+          uv run python tools/quality_report.py --check    # 阶段 A′：追溯矩阵与 requirements / risks 一致
+      - name: 测试（不含 MuJoCo，make test-fast 同一选择）
+        run: uv run pytest -m "not sim and not hil and not gpu" --cov --cov-report=term-missing
+
+  cpp:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 构建与测试（-Werror）
+        run: make cpp-test
+      - name: 基准（只检查能运行，数值不做判定）
+        run: ./build/emb_runtime/emb_runtime_bench 2000
+  cpp-onnxruntime:
+    # learning-deploy-plan C3 / C7：ONNX Runtime 后端 + 后端一致性测试（tests/data 下的小 ONNX 模型，不需要 torch）
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    env:
+      ORT_VERSION: "1.31.1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/ort
+          key: onnxruntime-${{ env.ORT_VERSION }}
+      - name: 下载 ONNX Runtime 预编译包
+        run: |
+          mkdir -p /tmp/ort && cd /tmp/ort
+          [ -d onnxruntime-linux-x64-$ORT_VERSION ] || curl -sSL https://github.com/microsoft/onnxruntime/releases/download/v$ORT_VERSION/onnxruntime-linux-x64-$ORT_VERSION.tgz | tar xz
+      - name: 构建与测试（-Werror，含 BackendConformance）
+        run: |
+          cmake -S packages/emb_runtime -B build/ort -DCMAKE_BUILD_TYPE=Release -DEMB_RUNTIME_WERROR=ON \
+            -DEMB_RUNTIME_WITH_ONNXRUNTIME=ON -DONNXRUNTIME_ROOT=/tmp/ort/onnxruntime-linux-x64-$ORT_VERSION \
+            -DCMAKE_BUILD_RPATH=/tmp/ort/onnxruntime-linux-x64-$ORT_VERSION/lib
+          cmake --build build/ort -j
+          ctest --test-dir build/ort --output-on-failure
+
+  mujoco:
+    # MuJoCo 契约测试、场景生成测试、轮式人形集成测试（CPU 物理 + OSMesa 软件渲染，无 GPU）
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      MUJOCO_GL: osmesa
+      PYOPENGL_PLATFORM: osmesa
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: 系统依赖（OSMesa）
+        run: sudo apt-get update && sudo apt-get install -y libosmesa6 libgl1
+      - name: 安装
+        run: uv sync --all-packages --group dev --extra mujoco
+      - name: MuJoCo 测试（conftest.py 按路径打 sim 标记，make test-sim 同一选择）
+        run: uv run pytest -q -m sim
+
+  nightly-eval:
+    # 夜间回归：人形 v2 评测（每条件 3 次）与上一版报告比较；成功率显著下降时失败
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      MUJOCO_GL: osmesa
+      PYOPENGL_PLATFORM: osmesa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update && sudo apt-get install -y libosmesa6 libgl1
+      - run: uv sync --all-packages --extra mujoco
+      - name: 评测
+        run: uv run python tools/eval_humanoid_v2.py --trials 3 --out outputs/nightly
+      - name: 与基线比较
+        run: |
+          if [ -f docs/experiments/baselines/humanoid_v2_report.json ]; then
+            uv run python -c "from emb_eval.report import EvalReport; from emb_eval.regression import compare; \
+            r = compare(EvalReport.load('outputs/nightly/report.json'), EvalReport.load('docs/experiments/baselines/humanoid_v2_report.json')); \
+            print(r.render_markdown()); raise SystemExit(3 if r.regressed else 0)"
+          fi
+      - name: 装配清单与基线比较（一般差异只提示；安全组件被关闭 / 移除则失败，迭代 v31 / v32）
+        run: |
+          if [ -f docs/experiments/baselines/humanoid_v2_manifest.json ]; then
+            set +e
+            uv run python -m emb_eval.manifest_diff docs/experiments/baselines/humanoid_v2_manifest.json \
+              outputs/nightly/manifest.json > outputs/nightly/manifest_diff.md
+            rc=$?
+            set -e
+            cat outputs/nightly/manifest_diff.md
+            if [ "$rc" = "3" ]; then echo "::error::装配清单出现安全回归（见 manifest_diff.md）"; exit 3; fi
+          else
+            echo "没有基线清单：把 outputs/nightly/manifest.json 提交到 docs/experiments/baselines/humanoid_v2_manifest.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nightly-eval
+          path: outputs/nightly/
+
+  main-extra:
+    if: github.ref == 'refs/heads/main'
+    needs: [python, cpp]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: C++ sanitizer 构建
+        run: |
+          cmake -S packages/emb_runtime -B build/asan -DCMAKE_BUILD_TYPE=Debug \
+                -DEMB_RUNTIME_SANITIZE=ON -DEMB_RUNTIME_WERROR=ON
+          cmake --build build/asan -j
+          ctest --test-dir build/asan --output-on-failure
+      - name: 仿真评测冒烟
+        run: |
+          uv sync --all-packages
+          uv run emb eval --experiment sim_reach_scripted --out outputs/ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-eval-report
+          path: outputs/ci/

@@ -1,0 +1,16 @@
+# 轮式单臂的 SO-101 主从臂遥操作（ADR-0029）：从臂（机器人上）跟随主臂（操作员手里），走同一条控制循环和安全链。
+# 主臂与从臂都要做零位标定（tools/calibrate_so101.py zero --robot ... --arm ...），两者在 URDF 弧度下对齐后才能遥操作；
+# 主臂的 lower_rad / upper_rad 只用于设备层裁剪。标定前加载直接报错。
+type: leader_follower
+leader:
+  type: so101
+  port: /dev/so101_leader
+  role: leader
+  device_id: so101_leader
+  lower_rad: [null, null, null, null, null, null]
+  upper_rad: [null, null, null, null, null, null]
+  joint_signs: [null, null, null, null, null, null]
+  joint_offsets_rad: [null, null, null, null, null, null]
+  require_zero_calibration: true
+  gripper_range_rad: [0.0, 1.2]
+dt_s: 0.0333333

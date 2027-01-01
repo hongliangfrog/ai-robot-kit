@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+# 生成物：blender -b --python blender/build_robot.py 重建；只保留 spec.json 和 URDF（仿真消费）
+deliverables/*.blend
+deliverables/*.blend1
+deliverables/exports/
+deliverables/renders/
+deliverables/build.log

@@ -1,0 +1,10 @@
+# 在仿真抓取放置示教上训练的 ACT（S3）。路径指向 tools/train_lerobot.py 的输出。
+type: lerobot
+policy_class: act
+pretrained_path: ${env:EMB_DATA_DIR,~/emb_data}/runs/act_sim_pickplace/checkpoints/last/pretrained_model
+state_keys: [main]
+image_keys: [wrist, head]
+degrees: false          # 仿真数据集直接用弧度导出（emb_data.lerobot_export degrees=False）
+device: cuda
+horizon: 1
+dt_s: 0.0333333

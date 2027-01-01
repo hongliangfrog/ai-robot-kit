@@ -1,0 +1,9 @@
+# WDH-1E 已冻结；只保留脚本、清单和报告，二进制和草稿不入库
+_scratch/
+__pycache__/
+*.pyc
+*.png
+*.glb
+*.blend
+*.blend1
+urdf/meshes/

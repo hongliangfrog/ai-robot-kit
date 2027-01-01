@@ -1,0 +1,29 @@
+# 规则规划器模板（ADR-0013）。按顺序匹配，第一条匹配的生效。
+rules:
+  - pattern: "把(?P<object>\\S+?)(从(?P<source>\\S+?))?(放到|放进|放在)(?P<location>\\S+)"
+    steps:
+      - {skill: navigate_to, args: {target: table}}
+      - {skill: pick, args: {object: "{object}"}}
+      - {skill: navigate_to, args: {target: "{location}"}}
+      - {skill: place, args: {location: "{location}"}}
+  - pattern: "(拿|抓)(起|取)?(?P<object>\\S+)"
+    steps:
+      - {skill: pick, args: {object: "{object}"}}
+  - pattern: "(回家|复位|收起)"
+    steps:
+      - {skill: go_home}
+  - pattern: "(?i)put the (?P<object>\\w+) (in|on|into) the (?P<location>\\w+)"
+    steps:
+      - {skill: pick, args: {object: "{object}"}}
+      - {skill: place, args: {location: "{location}"}}
+aliases:
+  杯子: cup
+  方块: cube
+  红色方块: red_cube
+  水槽: sink
+  桌子: table
+  桌上: table
+  架子: shelf
+  碗: bowl
+  碗里: bowl
+  水槽里: sink

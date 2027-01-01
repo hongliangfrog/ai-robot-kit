@@ -1,0 +1,13 @@
+# SO-101 主从臂遥操作 / 采集（真机）。未标定时加载会报错。
+defaults:
+  - robot: so101_single
+  - policy: teleop_so101
+
+name: so101_teleop
+sim: false
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.0333333
+  timeout_s: 60.0
+  max_action_age_s: 0.2
+calibration_files: []

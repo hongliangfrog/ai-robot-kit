@@ -1,0 +1,92 @@
+# 实体机器人的场所配置（ADR-0022）：建图后按实际场所填写。字段与仿真 living_room.yaml 相同。
+#
+# 流程：
+#   1. 建图：emb map --experiment humanoid_real --out configs/maps/home.yaml（遥控底盘走一遍，保存 PGM + YAML）
+#   2. 标地点：emb map-places --map configs/maps/home.yaml（在地图上点选，或把机器人开到地点后记录当前位姿）
+#   3. 物体注册：tools/register_objects.py --real（把物体放在台面上，从几个角度拍，操作员输入名字）
+map:
+  pgm: maps/home.yaml             # 相对 configs/；ROS map_server 格式
+  export: null
+planner:
+  robot_radius_m: 0.28            # 实物外廓半径 + 余量（比仿真更保守）
+  clearance_m: 0.30
+  clearance_weight: 2.0
+  start_escape_m: 0.35
+  # 操作类地点要贴着台面（停靠后手臂才够得着），真机膨胀半径 0.28 m 按栅格取整后约 0.30 m，
+  # 离家具 0.30 m 的地点会被判"在障碍内"（ADR-0030 干跑 L4 发现：客餐厅的 table / counter 都是这样）。
+  # 目标在膨胀区内时改用 10 cm 内最近的空闲栅格作终点，剩下的距离由停靠微调按激光净空补齐。
+  goal_escape_m: 0.10
+follower:
+  lookahead_m: 0.35
+  max_linear_m_s: 0.25            # 真机首批部署限速（底盘安全再限 0.3）
+  max_angular_rad_s: 0.8
+  k_yaw: 1.5
+  goal_tolerance_m: 0.03
+  yaw_tolerance_rad: 0.04
+  slow_radius_m: 0.6
+  face_travel: true
+  face_travel_min_m: 0.4
+nav:
+  control_hz: 20.0
+  timeout_s: 120.0
+  stop_distance_m: 0.15
+  robot_radius_m: 0.26
+  sector_half_rad: 0.5
+  blocked_replan_s: 2.0
+  max_replans: 5
+  slow_distance_m: 1.0
+  retreat_distance_m: 0.15
+  retreat_speed_m_s: 0.08
+  wait_s: 5.0
+  # 贴着台面的操作类地点：碰撞监控按碰撞时间降速后最后几厘米挪不动，离终点 < 10 cm 且 5 s 无进展即算到达，
+  # 由停靠微调补齐（ADR-0030，干跑 L4：不加时导航到 table 超时，终点误差 7.9 cm）
+  near_goal_accept_m: 0.10
+lidar:
+  max_range_m: 8.0
+localization:
+  mode: scan
+  output: guarded                 # 迭代 v6：EKF 拒绝的跳变匹配不进导航（真机误匹配代价高）
+  sigma_m: 0.08
+  window_xy_m: 0.20
+  window_yaw_rad: 0.15
+  min_score: 0.5
+  update_distance_m: 0.05
+  update_angle_rad: 0.05
+places:                           # 按实际场所填写（地图坐标）
+  home:    {x_m: 0.0, y_m: 0.0, yaw_rad: 0.0}
+  charger: {x_m: 0.5, y_m: 0.0, yaw_rad: 3.1416}
+  table:   {x_m: 2.0, y_m: 1.0, yaw_rad: 1.5708}
+  counter: {x_m: 1.0, y_m: 3.0, yaw_rad: 3.1416}
+place_targets:
+  bowl: {object: bowl, height_m: 0.0}
+  table: {xyz_m: [2.0, 1.5, 0.75]}
+  counter: {xyz_m: [0.5, 3.0, 0.92]}
+# 世界模型（通用模式 --generalist，ADR-0023）：可放东西的台面。**必须按实际场所填写**，
+# 未填写时 tools/preflight.py --generalist 会报阻塞项，服务拒绝以通用模式启动。
+# 生成草稿：python tools/register_surfaces.py --experiment humanoid_real --out outputs/surfaces_draft.yaml
+#   → 确认范围 / 高度，填 names（用户怎么叫它）与 place（操作时去的地点，必须是上面 places 里的名字）。
+world:
+  vocabulary: generalist          # configs/task/<名>.yaml：说法、容器类别、常放位置、归位表
+  surfaces: {}
+  # 示例（删掉上面一行的 {}，照此填写）：
+  #   table:   {bounds_xy_m: [1.60, 1.30, 2.40, 1.90], z_m: 0.75, room: 客厅, place: table,   names: [餐桌, 桌子]}
+  #   counter: {bounds_xy_m: [0.20, 2.60, 0.80, 3.40], z_m: 0.92, room: 厨房, place: counter, names: [柜台, 台面]}
+perception:
+  mode: pixel
+  catalog: home_objects           # configs/perception/home_objects.yaml（真机注册）
+  # 颜色标定（路线图 A3）：真实灯光下颜色命名的校正矩阵（emb_mapping.color_calibration 生成）；不填 = 不校正
+  # color_correction: {matrix: [[1.0, 0, 0], [0, 1.0, 0], [0, 0, 1.0]]}
+  camera_frame: head_cam
+  # 检测前降采样到宽 ≤ 320 px（ADR-0030）：640×480 检测 160 ~ 290 ms，降到 320×240 后约为四分之一；仿真用 160×120
+  max_width_px: 320
+  labels: {cube: cube, cup: cup, bowl: bowl}
+  association_radius_m: 0.12
+  min_score: 0.3
+grasp:
+  min_opening_rad: 0.15
+dock:
+  forward_m: 0.22
+  forward_tol_m: 0.05
+  lateral_tol_m: 0.07
+  max_move_m: 0.30
+  min_clearance_m: 0.06

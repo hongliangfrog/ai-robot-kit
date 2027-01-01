@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "unit": "m",
+  "up_axis": "Z",
+  "source": "ai_3d/output/living_room.blend",
+  "objects": [
+    {
+      "name": "Sofa_Seat",
+      "collection": "Furniture",
+      "room": "living",
+      "shape": "box",
+      "center": [
+        1.9,
+        2.1,
+        0.22
+      ],
+      "half_extents": [
+        1.0,
+        0.45,
+        0.22
+      ],
+      "quat_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rgba": [
+        0.5,
+        0.5,
+        0.5,
+        1
+      ],
+      "parent": null
+    },
+    {
+      "name": "Ceiling_Slab",
+      "collection": "Ceiling",
+      "room": null,
+      "shape": "box",
+      "center": [
+        1.9,
+        4.7,
+        2.75
+      ],
+      "half_extents": [
+        2,
+        4.8,
+        0.01
+      ],
+      "quat_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rgba": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "parent": null
+    }
+  ],
+  "cameras": [],
+  "lights": [],
+  "rooms": [],
+  "doorways": [
+    {
+      "name": "Door_Kids_Leaf",
+      "room": "corridor",
+      "center": [
+        -1.5,
+        6.4,
+        1.03
+      ],
+      "width_m": 0.71,
+      "height_m": 2.06
+    }
+  ]
+}

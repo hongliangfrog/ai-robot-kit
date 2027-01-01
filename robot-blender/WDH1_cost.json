@@ -1,0 +1,118 @@
+{
+ "total_cny": 203664,
+ "by_subsystem": {
+  "ACT": 87600,
+  "CHS": 37317,
+  "TRS": 22163,
+  "WHL": 19134,
+  "HND": 16240,
+  "HED": 7106,
+  "BAT": 6339,
+  "LFT": 5313,
+  "ARM": 2057,
+  "HRN": 395
+ },
+ "top": [
+  {
+   "name": "WJ-100 一体化关节模组",
+   "qty": 4,
+   "total": 27200
+  },
+  {
+   "name": "WJ-130 一体化关节模组",
+   "qty": 2,
+   "total": 19600
+  },
+  {
+   "name": "WJ-80 一体化关节模组",
+   "qty": 4,
+   "total": 19200
+  },
+  {
+   "name": "lidar_*_body",
+   "qty": 2,
+   "total": 18000
+  },
+  {
+   "name": "compute_module",
+   "qty": 1,
+   "total": 14000
+  },
+  {
+   "name": "WJ-60 一体化关节模组",
+   "qty": 4,
+   "total": 12800
+  },
+  {
+   "name": "arm_*_hand_ft_ring",
+   "qty": 2,
+   "total": 11000
+  },
+  {
+   "name": "WJ-50 一体化关节模组",
+   "qty": 4,
+   "total": 8800
+  },
+  {
+   "name": "swerve_*_steer_motor",
+   "qty": 4,
+   "total": 6000
+  },
+  {
+   "name": "swerve_*_hub_stator",
+   "qty": 4,
+   "total": 5600
+  },
+  {
+   "name": "safety_plc",
+   "qty": 1,
+   "total": 4200
+  },
+  {
+   "name": "battery_cells",
+   "qty": 182,
+   "total": 3276
+  },
+  {
+   "name": "head_compute_pcb",
+   "qty": 1,
+   "total": 2600
+  },
+  {
+   "name": "stereo_cam_bar",
+   "qty": 1,
+   "total": 2200
+  },
+  {
+   "name": "arm_*_hand_linear_actuators",
+   "qty": 2,
+   "total": 1800
+  },
+  {
+   "name": "lift_motor",
+   "qty": 1,
+   "total": 1800
+  },
+  {
+   "name": "chest_cam",
+   "qty": 1,
+   "total": 1600
+  },
+  {
+   "name": "depth_cam",
+   "qty": 1,
+   "total": 1600
+  },
+  {
+   "name": "base_depth_cam",
+   "qty": 1,
+   "total": 1600
+  },
+  {
+   "name": "base_top_deck",
+   "qty": 1,
+   "total": 1522
+  }
+ ],
+ "note": "量级估算 ±40%，按 1k 台量产价，不含组装 / 测试 / 认证 / 利润"
+}

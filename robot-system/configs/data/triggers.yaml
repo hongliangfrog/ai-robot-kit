@@ -1,0 +1,51 @@
+# 端侧数据触发规则（docs/history/data-flywheel-plan.md D1）。事件字段见 emb_apps.robot_service 的服务事件。
+# priority：1 ~ 5（≥ 4 的在当日配额用完后仍会上传）；window_s：相对事件时刻的采集窗口（秒）。
+- name: task_failed_manipulation
+  when: {kind: task_finished, status: failed, "explanation.code": {regex: "^E-MAN-"}}
+  priority: 3
+  window_s: [-30, 5]
+  cooldown_s: 120
+  daily_quota: 30
+
+- name: task_failed_navigation
+  when: {kind: task_finished, status: failed, "explanation.code": {regex: "^E-NAV-"}}
+  priority: 2
+  window_s: [-40, 5]
+  cooldown_s: 300
+  daily_quota: 15
+
+- name: safety_fault
+  when: {kind: state, new: fault}
+  priority: 5
+  window_s: [-30, 10]
+  cooldown_s: 60
+  daily_quota: 20
+
+- name: operator_takeover
+  when: {kind: takeover}
+  priority: 4
+  window_s: [-60, 120]
+  cooldown_s: 600
+  daily_quota: 10
+
+- name: arm_zone_intrusion
+  when: {kind: arm_zone_block}
+  priority: 4
+  window_s: [-10, 5]
+  cooldown_s: 300
+  daily_quota: 10
+  streams: ["image:head", joints, events]
+
+- name: clarification_needed
+  when: {kind: question}
+  priority: 1
+  window_s: [-15, 1]
+  cooldown_s: 600
+  daily_quota: 10
+
+- name: shadow_divergence
+  when: {kind: shadow_divergence, divergence: {gt: 0.3}}
+  priority: 2
+  window_s: [-5, 5]
+  cooldown_s: 120
+  daily_quota: 30

@@ -1,0 +1,14 @@
+# 轮式单臂示教采集的无硬件干跑（ADR-0029）：假主臂按正弦摆动，假从臂跟随，走真机同一条控制循环、安全链和录制器。
+#   emb record --experiment single_arm_teleop_dryrun --yes --out /tmp/demo_dryrun --task 把红色方块放到碗里 \
+#       --object-id cube --position-id seen
+defaults:
+  - robot: wheeled_single_arm_dryrun
+  - policy: teleop_so101_single_arm_dryrun
+name: single_arm_teleop_dryrun
+seed: 0
+sim: false
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.0333333
+  timeout_s: 3.0
+  max_action_age_s: 0.2

@@ -1,0 +1,16 @@
+[project]
+name = "emb-core"
+version = "1.3.1"
+description = "L0 核心层：接口、数据类型、几何与运动学、注册表、配置、时钟、日志、契约测试"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24,<3",
+  "pyyaml>=6.0,<7",
+]
+
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/emb_core"]

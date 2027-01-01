@@ -1,0 +1,11 @@
+# SO-101 主从臂遥操作：从臂跟随主臂，走同一条控制循环和安全链。
+type: leader_follower
+leader:
+  type: so101
+  port: /dev/so101_leader
+  role: leader
+  device_id: so101_leader_main
+  # 主臂是只读设备，限位只用于设备层裁剪，标定后填写
+  lower_rad: [null, null, null, null, null, null]
+  upper_rad: [null, null, null, null, null, null]
+dt_s: 0.0333333

@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://hearth.local/contracts/i8-scene.schema.json",
+  "title": "I8 全屋场景（ai_3d → kiro_ai_robots）",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "unit",
+    "up_axis",
+    "objects",
+    "rooms",
+    "doorways"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "unit": {
+      "const": "m"
+    },
+    "up_axis": {
+      "const": "Z"
+    },
+    "source": {
+      "type": "string"
+    },
+    "objects": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "collection",
+          "room",
+          "shape",
+          "center",
+          "half_extents",
+          "quat_wxyz",
+          "rgba"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "collection": {
+            "type": "string"
+          },
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z_]{2,30}$"
+          },
+          "shape": {
+            "enum": [
+              "box",
+              "cylinder",
+              "sphere",
+              "none"
+            ]
+          },
+          "center": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "half_extents": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "quat_wxyz": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "rgba": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "cameras": {
+      "type": "array"
+    },
+    "lights": {
+      "type": "array"
+    },
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name_zh",
+          "bbox_xy_m",
+          "objects"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z_]{2,30}$"
+          },
+          "name_zh": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10
+          },
+          "bbox_xy_m": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "objects": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "doorways": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "width_m",
+          "height_m",
+          "center"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z_]{2,30}$"
+          },
+          "center": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "width_m": {
+            "type": "number",
+            "minimum": 0.3,
+            "maximum": 3
+          },
+          "height_m": {
+            "type": "number",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# 在客餐厅 MuJoCo 示教上训练的 ACT（learning-deploy-plan B5）。
+# 权重来自 tools/train_lerobot.py --out $EMB_DATA_DIR/runs/act_living_room；换权重用命令行覆盖：
+#   emb eval -e living_room_act policy.pretrained_path=<目录>/train/checkpoints/last/pretrained_model
+#
+# horizon 取 ACT 的整个动作块（chunk_size 100，predict_action_chunk）；实际执行多少步由实验配置的
+# loop.policy_period_s 决定（每隔这么久重新推理一次，执行器只用最新的块）。ONNX / C++ 部署用同一种执行方式，
+# 所以 PyTorch 与部署版的闭环结果可以直接对比。
+type: lerobot
+policy_class: act
+pretrained_path: ${env:EMB_DATA_DIR,~/emb_data}/runs/act_living_room/train/checkpoints/last/pretrained_model
+state_keys: [main]
+image_keys: [head, wrist]
+degrees: false          # tools/export_lerobot.py 默认按弧度导出
+device: cuda
+horizon: 100
+dt_s: 0.0333333

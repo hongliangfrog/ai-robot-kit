@@ -1,0 +1,9 @@
+# 三关节仿真臂的运动学链（肩部偏航 + 两个俯仰关节），用于工作空间过滤与测试。
+name: sim_arm3
+base_frame: base
+tip_frame: tcp
+joints:
+  - {name: j1, xyz_m: [0.0, 0.0, 0.10], rpy_rad: [0.0, 0.0, 0.0], axis: [0, 0, 1]}
+  - {name: j2, xyz_m: [0.0, 0.0, 0.05], rpy_rad: [0.0, 0.0, 0.0], axis: [0, 1, 0]}
+  - {name: j3, xyz_m: [0.25, 0.0, 0.0], rpy_rad: [0.0, 0.0, 0.0], axis: [0, 1, 0]}
+tool: {xyz_m: [0.20, 0.0, 0.0], rpy_rad: [0.0, 0.0, 0.0]}

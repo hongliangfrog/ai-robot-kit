@@ -1,0 +1,21 @@
+# 技能目录（ADR-0013）：规划器只能使用这里列出的技能，计划执行前逐步校验参数和前置条件。
+skills:
+  navigate_to:
+    description: 移动底盘到命名地点
+    params:
+      target: {type: str, required: true, enum: [table, sink, shelf, kitchen, home]}
+    effects: {at: $target}
+  pick:
+    description: 抓取指定物体（手必须为空）
+    params:
+      object: {type: str, required: true}
+    preconditions: {holding: null}
+    effects: {holding: $object}
+  place:
+    description: 把手中物体放到指定地点
+    params:
+      location: {type: str, required: true, enum: [table, sink, shelf, bowl]}
+    preconditions: {holding: $any}
+    effects: {holding: null}
+  go_home:
+    description: 机械臂回到收拢姿态

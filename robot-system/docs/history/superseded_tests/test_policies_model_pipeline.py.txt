@@ -1,0 +1,206 @@
+"""模型全链路（docs/model-pipeline-plan.md）：训练配置 / 调度、动作分词、蒸馏、量化、一致性、基准、模型包、影子模式。
+
+已停用：本文件针对早期的平行方案（model-pipeline-plan.md，API 如 MLPStudent / EMA / ShadowPolicy），
+现行实现按 model-lifecycle-plan.md 落地，接口不同，覆盖由 test_policies_lifecycle.py 负责。保留文件以便对照，不再运行。
+"""
+
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+raise unittest.SkipTest("早期平行方案的测试，API 已被现行实现取代（见 test_policies_lifecycle.py）")
+
+
+class TrainingTest(unittest.TestCase):
+    def test_spec_validate_fingerprint(self) -> None:
+        from emb_policies.training import TrainSpec
+
+        s = TrainSpec.from_dict({"name": "a", "policy": "act", "dataset_version": "v1", "dataset_digest": "",
+                                 "batch_size": 16, "foo": 1})
+        errs = s.validate(gpu_mem_gb=6.0)
+        self.assertTrue(any("dataset_digest" in e for e in errs))
+        self.assertTrue(any("显存" in e for e in errs))
+        self.assertEqual(s.extra["foo"], 1)
+        s2 = TrainSpec.from_dict({"name": "a", "policy": "act", "dataset_version": "v1", "dataset_digest": "abc"})
+        self.assertEqual(s2.validate(6.0), [])
+        self.assertEqual(s2.fingerprint(), TrainSpec.from_dict(s2.__dict__).fingerprint())
+
+    def test_schedule_ema_early_stop_keeper(self) -> None:
+        from emb_policies.training import EMA, CheckpointKeeper, EarlyStopping, LRSchedule
+
+        lr = LRSchedule(1e-3, 10, 100)
+        self.assertAlmostEqual(lr(0), 1e-4)
+        self.assertAlmostEqual(lr(9), 1e-3)
+        self.assertAlmostEqual(lr(100), 5e-5)
+        ema = EMA({"w": np.zeros(2)}, decay=0.9, warmup=False)
+        for _ in range(100):
+            ema.update({"w": np.ones(2)})
+        np.testing.assert_allclose(ema.shadow["w"], 1.0, atol=1e-4)
+        es = EarlyStopping(patience=2)
+        self.assertEqual([es.step(v) for v in (0.5, 0.6, 0.55, 0.58)], [False, False, False, True])
+        k = CheckpointKeeper("/tmp", keep_last=2)
+        drops = []
+        for step, m in ((1, 0.9), (2, 0.5), (3, 0.6), (4, 0.7)):
+            drops += k.add(step, m, f"/tmp/c{step}")
+        self.assertEqual(str(k.best), "/tmp/c1")
+        self.assertEqual([str(p) for p in drops], ["/tmp/c2"])
+
+
+class TokenizerTest(unittest.TestCase):
+    def test_fast_roundtrip(self) -> None:
+        from emb_policies.action_tokenizer import FastTokenizer
+
+        rng = np.random.default_rng(0)
+        t = np.linspace(0, 1, 50)[None, :, None]
+        chunks = np.sin(2 * np.pi * (t * rng.uniform(0.5, 2, (200, 1, 6)) + rng.uniform(0, 1, (200, 1, 6))))
+        tok = FastTokenizer.fit(chunks, scale=50.0)
+        rep = tok.roundtrip_error(chunks[:20])
+        self.assertLess(rep["max_abs_error"], 0.05)
+        self.assertGreater(rep["compression"], 1.5)          # 平滑动作 → 高频系数为 0 → 压缩
+        ids = tok.encode(chunks[0])
+        self.assertTrue(all(0 <= i < tok.vocab_size for i in ids))
+        self.assertEqual(FastTokenizer.from_dict(tok.to_dict()).encode(chunks[0]), ids)
+
+
+class DistillQuantTest(unittest.TestCase):
+    def _data(self) -> tuple[np.ndarray, np.ndarray]:
+        rng = np.random.default_rng(0)
+        x = rng.normal(0, 1, (800, 6))
+        W = rng.normal(0, 0.5, (6, 4 * 3))
+        teacher = lambda o: np.tanh(o @ W).reshape(4, 3)       # noqa: E731
+        from emb_policies.distill import label_with_teacher
+
+        return x, label_with_teacher(teacher, x)
+
+    def test_student_learns_and_saves(self) -> None:
+        from emb_policies.distill import MLPStudent
+
+        x, y = self._data()
+        s = MLPStudent(6, 4, 3, (64, 64))
+        hist = s.fit(x, y, epochs=60, lr=3e-3)
+        self.assertLess(hist["val"][-1], hist["val"][0] / 5)
+        with tempfile.TemporaryDirectory() as d:
+            s2 = MLPStudent.load(s.save(Path(d) / "s.npz"))
+            np.testing.assert_allclose(s2.predict(x[:5]), s.predict(x[:5]), atol=1e-12)
+        # 折叠归一化后前向一致
+        ws = s.folded_weights()
+        h = x[:5]
+        for i, (w, b) in enumerate(ws):
+            h = h @ w + b
+            if i < len(ws) - 1:
+                h = np.maximum(h, 0)
+        np.testing.assert_allclose(h.reshape(-1, 4, 3), s.predict(x[:5]), atol=1e-9)
+
+    def test_int8_error_small_and_calibration_methods(self) -> None:
+        from emb_policies.distill import MLPStudent
+        from emb_policies.quantize import Calibrator, calibrate_mlp, quantized_mlp_forward, sensitivity
+
+        x, y = self._data()
+        s = MLPStudent(6, 4, 3, (64, 64))
+        s.fit(x, y, epochs=30, lr=3e-3)
+        ws = s.folded_weights()
+
+        def fp(weights, inp):  # type: ignore[no-untyped-def]
+            h = inp
+            for i, (w, b) in enumerate(weights):
+                h = h @ w + b
+                if i < len(weights) - 1:
+                    h = np.maximum(h, 0)
+            return h
+
+        act = calibrate_mlp(ws, list(x[:200]), "percentile")
+        err = float(np.abs(quantized_mlp_forward(ws, x, act) - fp(ws, x)).max())
+        self.assertLess(err, 0.1)
+        self.assertEqual(len(sensitivity(ws, x[:50], fp)), 3)
+        rng = np.random.default_rng(0)
+        c = Calibrator("entropy")
+        c.observe("a", np.concatenate([rng.normal(0, 1, 10000), [50.0]]))   # 一个离群值
+        r_ent = c.ranges()["a"]
+        c.method = "max"
+        self.assertLess(r_ent, c.ranges()["a"] / 3)            # KL 校准不被离群值拉大
+
+
+class ParityBenchPackageTest(unittest.TestCase):
+    def test_parity_and_benchmark(self) -> None:
+        from emb_policies import benchmark
+        from emb_policies.parity import compare, render
+
+        ref = lambda x: np.asarray(x) * 2.0                     # noqa: E731
+        good = lambda x: np.asarray(x) * 2.0 + 1e-5             # noqa: E731
+        bad = lambda x: np.asarray(x) * 2.0 + (0.1 if np.asarray(x)[0] > 0.5 else 0.0)  # noqa: E731
+        inputs = [np.array([v, 0.0]) for v in np.linspace(0, 1, 11)]
+        reps = {r.backend: r for r in compare(ref, {"onnx": good, "int8": bad}, inputs, {"int8": 0.02})}
+        self.assertTrue(reps["onnx"].passed)
+        self.assertFalse(reps["int8"].passed)
+        self.assertEqual(reps["int8"].first_over, 6)
+        self.assertIn("✗", render(list(reps.values())))
+        t = [0.0]
+
+        def clock() -> float:
+            t[0] += 0.001
+            return t[0]
+
+        b = benchmark.run(lambda x: None, lambda i: i, n=50, warmup=5, deadline_s=0.0005, clock=clock)
+        self.assertAlmostEqual(b.p50_ms, 1.0, delta=1e-6)
+        self.assertFalse(b.verdict()[0])
+
+    def test_model_package_sign_verify_tamper(self) -> None:
+        import zipfile
+
+        from emb_policies.distill import MLPStudent
+        from emb_policies.model_package import build, load_student, verify
+
+        key = b"k" * 32
+        with tempfile.TemporaryDirectory() as d:
+            s = MLPStudent(3, 2, 2, (8,))
+            mp = s.save(Path(d) / "student.npz")
+            pkg = build(d, "pick_student", "1.0.0", "pick", "npz_mlp", mp, key, spec={"in_dim": 3})
+            self.assertEqual(verify(pkg, key), (True, ""))
+            self.assertFalse(verify(pkg, b"x" * 32)[0])
+            s2 = load_student(pkg, key, Path(d) / "cache")
+            np.testing.assert_allclose(s2.predict(np.ones(3)), s.predict(np.ones(3)))
+            bad = Path(d) / "bad.embpkg"
+            with zipfile.ZipFile(pkg) as zin, zipfile.ZipFile(bad, "w") as zout:
+                for n in zin.namelist():
+                    data = zin.read(n)
+                    zout.writestr(n, data + b"x" if n == "student.npz" else data)
+            self.assertIn("哈希", verify(bad, key)[1])
+            with self.assertRaises(ValueError):
+                build(d, "../evil", "1", "pick", "npz_mlp", mp, key)
+
+
+class ShadowTest(unittest.TestCase):
+    def test_shadow_returns_live_and_records_divergence(self) -> None:
+        from emb_core.types import ActionChunk, Observation
+        from emb_policies.shadow import ShadowPolicy
+
+        class P:
+            def __init__(self, off: float, fail: bool = False) -> None:
+                self.off, self.fail = off, fail
+                self.spec = None
+
+            def reset(self) -> None:
+                pass
+
+            def act(self, obs: Observation) -> ActionChunk:
+                if self.fail:
+                    raise RuntimeError("boom")
+                return ActionChunk(obs.stamp_s, 0.1, np.full((5, 2), self.off), ("a", "b"))
+
+        events: list[dict] = []
+        sp = ShadowPolicy(P(0.0), P(0.3), every_n=1, threshold=0.1, on_divergence=events.append)
+        out = sp.act(Observation(1.0))
+        self.assertEqual(float(out.positions_rad[0, 0]), 0.0)         # 执行的是线上策略
+        self.assertAlmostEqual(sp.summary()["mean"], 0.3)
+        self.assertEqual(events[0]["kind"], "shadow")
+        sp2 = ShadowPolicy(P(0.0), P(0.0, fail=True), every_n=1)
+        sp2.act(Observation(1.0))
+        self.assertEqual(sp2.candidate_errors, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

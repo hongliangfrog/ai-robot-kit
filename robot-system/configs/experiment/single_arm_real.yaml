@@ -1,0 +1,17 @@
+# 实体轮式单臂机器人（ADR-0029）：常驻服务 / 任务执行（ADR-0022）。
+#   emb self-check --experiment single_arm_real          # 上电自检（不下发运动指令）
+#   emb serve-robot --experiment single_arm_real         # 常驻服务（操作员 API）
+defaults:
+  - robot: wheeled_single_arm_real
+
+name: single_arm_real
+seed: 0
+sim: false
+nav: home_real            # configs/nav/home_real.yaml（地图、地点、放置目标按实际场所填写）
+calibration_files:
+  - wheeled_single_arm_extrinsics.yaml
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.1
+  timeout_s: 30.0
+  max_action_age_s: 0.5

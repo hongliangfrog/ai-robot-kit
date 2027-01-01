@@ -1,0 +1,426 @@
+{
+ "expert": {
+  "conditions": {
+   "train_region": {
+    "successes": 46,
+    "trials": 50,
+    "rate": 0.92,
+    "ci95": [
+     0.8116175308165717,
+     0.968450485911407
+    ],
+    "failures": {
+     "timeout": 4
+    },
+    "mean_duration_s": 8.689999999999653
+   },
+   "ood_far": {
+    "successes": 50,
+    "trials": 50,
+    "rate": 1.0,
+    "ci95": [
+     0.9286524008666414,
+     1.0
+    ],
+    "failures": {},
+    "mean_duration_s": 8.021333333331627
+   }
+  },
+  "latency_ms": {
+   "count": 7494.0,
+   "mean_ms": 3.507937381236701,
+   "p50_ms": 0.1132749999896987,
+   "p99_ms": 78.71592085004066
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "49078ed65a3f"
+ },
+ "expert_dr_light": {
+  "conditions": {
+   "dr_light": {
+    "successes": 48,
+    "trials": 50,
+    "rate": 0.96,
+    "ci95": [
+     0.8653990931249297,
+     0.9889611156723802
+    ],
+    "failures": {
+     "timeout": 2
+    },
+    "mean_duration_s": 8.18133333333553
+   }
+  },
+  "latency_ms": {
+   "count": 4026.0,
+   "mean_ms": 3.091022282663102,
+   "p50_ms": 0.10995050001838536,
+   "p99_ms": 73.72453774996757
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "7b6af2dbab73"
+ },
+ "act": {
+  "conditions": {
+   "train_region": {
+    "successes": 41,
+    "trials": 50,
+    "rate": 0.82,
+    "ci95": [
+     0.6920394632569922,
+     0.9022980732976582
+    ],
+    "failures": {
+     "timeout": 9
+    },
+    "mean_duration_s": 10.231999999996022
+   },
+   "ood_far": {
+    "successes": 4,
+    "trials": 50,
+    "rate": 0.08,
+    "ci95": [
+     0.03154951408859298,
+     0.18838246918342838
+    ],
+    "failures": {
+     "timeout": 46
+    },
+    "mean_duration_s": 19.090666666657125
+   }
+  },
+  "latency_ms": {
+   "count": 1477.0,
+   "mean_ms": 21.45636127691142,
+   "p50_ms": 19.849483999905715,
+   "p99_ms": 33.972391319930466
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "884f7e3b6603"
+ },
+ "act_dr_light": {
+  "conditions": {
+   "dr_light": {
+    "successes": 44,
+    "trials": 50,
+    "rate": 0.88,
+    "ci95": [
+     0.7619518261679701,
+     0.9438239984906773
+    ],
+    "failures": {
+     "timeout": 6
+    },
+    "mean_duration_s": 9.732666666670097
+   }
+  },
+  "latency_ms": {
+   "count": 504.0,
+   "mean_ms": 20.80963542263297,
+   "p50_ms": 17.89558899986332,
+   "p99_ms": 29.296961160271156
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "ed65b7e9df2f"
+ },
+ "act_exec_full_chunk": {
+  "conditions": {
+   "train_region": {
+    "successes": 42,
+    "trials": 50,
+    "rate": 0.84,
+    "ci95": [
+     0.7148578393696501,
+     0.916625793219666
+    ],
+    "failures": {
+     "timeout": 8
+    },
+    "mean_duration_s": 9.620666666670008
+   }
+  },
+  "latency_ms": {
+   "count": 177.0,
+   "mean_ms": 20.992069084742443,
+   "p50_ms": 17.911743999775354,
+   "p99_ms": 33.50731300004554
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "caa14af79e68"
+ },
+ "act_temporal_ensemble": {
+  "conditions": {
+   "train_region": {
+    "successes": 2,
+    "trials": 50,
+    "rate": 0.04,
+    "ci95": [
+     0.011038884327619805,
+     0.1346009068750702
+    ],
+    "failures": {
+     "timeout": 48
+    },
+    "mean_duration_s": 19.985333333328303
+   }
+  },
+  "latency_ms": {
+   "count": 29980.0,
+   "mean_ms": 18.98804922111024,
+   "p50_ms": 18.09602599973914,
+   "p99_ms": 33.92903980002301
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "5720a1e23e70"
+ },
+ "onnx_python_fp32": {
+  "conditions": {
+   "train_region": {
+    "successes": 44,
+    "trials": 50,
+    "rate": 0.88,
+    "ci95": [
+     0.7619518261679701,
+     0.9438239984906773
+    ],
+    "failures": {
+     "timeout": 6
+    },
+    "mean_duration_s": 9.54666666666995
+   }
+  },
+  "latency_ms": {
+   "count": 495.0,
+   "mean_ms": 84.20114020201355,
+   "p50_ms": 84.59895500072889,
+   "p99_ms": 173.22895919938674
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "97eec01869ea"
+ },
+ "cpp_fp32": {
+  "conditions": {
+   "train_region": {
+    "successes": 43,
+    "trials": 50,
+    "rate": 0.86,
+    "ci95": [
+     0.7381380628941446,
+     0.9304916657298371
+    ],
+    "failures": {
+     "timeout": 7
+    },
+    "mean_duration_s": 9.78666666667014
+   }
+  },
+  "latency_ms": {
+   "count": 506.0,
+   "mean_ms": 67.77841178457136,
+   "p50_ms": 64.85933899966767,
+   "p99_ms": 93.16866439976366
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "a08c0d79baa6"
+ },
+ "cpp_int8_dynamic": {
+  "conditions": {
+   "train_region": {
+    "successes": 48,
+    "trials": 50,
+    "rate": 0.96,
+    "ci95": [
+     0.8653990931249297,
+     0.9889611156723802
+    ],
+    "failures": {
+     "timeout": 2
+    },
+    "mean_duration_s": 8.573333333335842
+   }
+  },
+  "latency_ms": {
+   "count": 445.0,
+   "mean_ms": 193.6740948876484,
+   "p50_ms": 183.00983999961318,
+   "p99_ms": 280.35807995980576
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "f5d176d4ef12"
+ },
+ "cpp_int8_static_minmax": {
+  "conditions": {
+   "train_region": {
+    "successes": 24,
+    "trials": 50,
+    "rate": 0.48,
+    "ci95": [
+     0.34797135286578046,
+     0.6148825510995539
+    ],
+    "failures": {
+     "timeout": 26
+    },
+    "mean_duration_s": 14.343333333333435
+   }
+  },
+  "latency_ms": {
+   "count": 726.0,
+   "mean_ms": 54.30126224519223,
+   "p50_ms": 52.681731000120635,
+   "p99_ms": 88.32077474949074
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "c3292df2bb9c"
+ },
+ "cpp_int8_static_entropy": {
+  "conditions": {
+   "train_region": {
+    "successes": 5,
+    "trials": 50,
+    "rate": 0.1,
+    "ci95": [
+     0.04347576493189041,
+     0.21360231437479654
+    ],
+    "failures": {
+     "timeout": 45
+    },
+    "mean_duration_s": 19.167999999995715
+   }
+  },
+  "latency_ms": {
+   "count": 959.0,
+   "mean_ms": 50.74431301668516,
+   "p50_ms": 50.21087099976285,
+   "p99_ms": 67.80944698060918
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "bfadefedf7dd"
+ },
+ "cpp_int8_static_percentile": {
+  "conditions": {
+   "train_region": {
+    "successes": 3,
+    "trials": 50,
+    "rate": 0.06,
+    "ci95": [
+     0.02061497034897397,
+     0.16217091688838173
+    ],
+    "failures": {
+     "timeout": 47
+    },
+    "mean_duration_s": 19.44933333332879
+   }
+  },
+  "latency_ms": {
+   "count": 973.0,
+   "mean_ms": 59.18400724358986,
+   "p50_ms": 58.71432499952789,
+   "p99_ms": 129.94297888071733
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "2c958683e8c2"
+ },
+ "cpp_int8_conv_only": {
+  "conditions": {
+   "train_region": {
+    "successes": 40,
+    "trials": 50,
+    "rate": 0.8,
+    "ci95": [
+     0.6696289406777459,
+     0.887562499842239
+    ],
+    "failures": {
+     "timeout": 10
+    },
+    "mean_duration_s": 10.480000000003615
+   }
+  },
+  "latency_ms": {
+   "count": 538.0,
+   "mean_ms": 82.22626575654944,
+   "p50_ms": 80.81175900042581,
+   "p99_ms": 174.7843407109394
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "b0777e72bb50"
+ },
+ "data_150_20k": {
+  "conditions": {
+   "train_region": {
+    "successes": 44,
+    "trials": 50,
+    "rate": 0.88,
+    "ci95": [
+     0.7619518261679701,
+     0.9438239984906773
+    ],
+    "failures": {
+     "timeout": 6
+    },
+    "mean_duration_s": 9.462666666669882
+   }
+  },
+  "latency_ms": {
+   "count": 489.0,
+   "mean_ms": 22.9422937116058,
+   "p50_ms": 20.883318000414874,
+   "p99_ms": 37.797377999231706
+  },
+  "commit": "459cc6b84c93",
+  "config_hash": "f15ea998f259"
+ },
+ "data_417_20k": {
+  "conditions": {
+   "train_region": {
+    "successes": 45,
+    "trials": 50,
+    "rate": 0.9,
+    "ci95": [
+     0.7863976856252035,
+     0.9565242350681096
+    ],
+    "failures": {
+     "timeout": 5
+    },
+    "mean_duration_s": 9.608000000003331
+   }
+  },
+  "latency_ms": {
+   "count": 496.0,
+   "mean_ms": 19.09738021166988,
+   "p50_ms": 17.438691999814182,
+   "p99_ms": 30.284499999834228
+  },
+  "commit": "0340ce93b0f2-dirty",
+  "config_hash": "f2a2e11ddfd3"
+ },
+ "data_50_20k": {
+  "conditions": {
+   "train_region": {
+    "successes": 38,
+    "trials": 50,
+    "rate": 0.76,
+    "ci95": [
+     0.6258731624205708,
+     0.8570260860300828
+    ],
+    "failures": {
+     "timeout": 12
+    },
+    "mean_duration_s": 11.792666666669088
+   }
+  },
+  "latency_ms": {
+   "count": 602.0,
+   "mean_ms": 19.04387960797088,
+   "p50_ms": 17.890929500026687,
+   "p99_ms": 28.617132699873768
+  },
+  "commit": "459cc6b84c93",
+  "config_hash": "bc05144bb75c"
+ }
+}

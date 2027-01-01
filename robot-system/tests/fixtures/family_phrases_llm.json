@@ -1,0 +1,9 @@
+{
+ "model": "hearth-local（hearthd /llm/v1）",
+ "recorded_at": "2026-10-29 09:04",
+ "replies": {
+  "我想喝水#1": "{\"steps\": [{\"skill\": \"navigate_to\", \"args\": {\"target\": \"table\"}}, {\"skill\": \"pick\", \"args\": {\"object\": \"cup\"}}, {\"skill\": \"go_home\", \"args\": {}}]}",
+  "杯子收到碗里去#1": "{\"steps\": [{\"skill\": \"navigate_to\", \"args\": {\"target\": \"table\"}}, {\"skill\": \"pick\", \"args\": {\"object\": \"cup\"}}, {\"skill\": \"navigate_to\", \"args\": {\"target\": \"counter\"}}, {\"skill\": \"place\", \"args\": {\"location\": \"bowl\"}}]}",
+  "给我拿个杯子来#1": "{\"steps\": [{\"skill\": \"navigate_to\", \"args\": {\"target\": \"table\"}}, {\"skill\": \"pick\", \"args\": {\"object\": \"cup\"}}, {\"skill\": \"go_home\", \"args\": {}}]}"
+ }
+}

@@ -1,0 +1,9 @@
+# 真机上机第 3 档：full（在 nav 档基础上开地面感知、体素层、机械臂时间最优与轨迹容差）
+#   emb serve-robot --experiment humanoid_real_full --generalist
+extends: home_real_nav
+
+awareness: {people: true, terrain: true}
+local_planner: {voxel: true}
+manipulation:
+  arm_timing: topp
+  trajectory_tolerance: {path: 0.35, stopped_velocity: 0.05, goal_time: 1.0}

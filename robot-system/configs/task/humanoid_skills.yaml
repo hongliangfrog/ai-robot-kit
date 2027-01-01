@@ -1,0 +1,22 @@
+# 轮式双臂人形机器人技能目录（ADR-0013 / ADR-0020）：规划器只能使用这里列出的技能。
+skills:
+  navigate_to:
+    description: 自主导航到命名地点（全局规划 + 路径跟踪 + 防撞），到达后巡视更新语义地图
+    params:
+      target: {type: str, required: true, enum: [home, table, counter, desk, sofa, charger, tv, desk_work]}
+    effects: {at: $target}
+  pick:
+    description: 在当前位置用较近的空闲手臂抓取语义地图中的物体
+    params:
+      object: {type: str, required: true, enum: [cube, cup]}
+    preconditions: {holding: null}
+    effects: {holding: $object}
+  place:
+    description: 把手中物体放到指定位置（碗按语义地图定位）
+    params:
+      location: {type: str, required: true, enum: [bowl, table, counter]}
+    preconditions: {holding: $any}
+    effects: {holding: null}
+  go_home:
+    description: 回到客厅待命点
+    effects: {at: home}

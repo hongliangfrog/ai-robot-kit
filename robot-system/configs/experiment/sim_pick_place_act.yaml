@@ -1,0 +1,16 @@
+# ACT 在 MuJoCo 抓取放置场景上的闭环评测（S3）。训练产物路径按实际训练输出修改。
+defaults:
+  - robot: sim_so101_mujoco
+  - policy: act_sim_pickplace
+  - task: sim_pick_place
+
+name: sim_pick_place_act
+seed: 0
+sim: true
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.0333333
+  timeout_s: 20.0
+  executor_mode: ensemble
+  ensemble_k: 0.01
+  max_action_age_s: 0.5

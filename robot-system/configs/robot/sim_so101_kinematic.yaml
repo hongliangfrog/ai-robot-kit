@@ -1,0 +1,24 @@
+# SO-101 运动学抓取场景（纯 Python，无物理引擎；CI 可运行）。
+# 用于抓取放置任务、脚本专家、数据生成流程；物理仿真改用 sim_so101_mujoco.yaml。
+type: assembly
+arms:
+  main:
+    type: kinematic_scene_arm
+    scene: tabletop
+    chain: sim_so101
+    joint_names: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]
+    initial_position_rad: [0.0, -0.6, 1.2, 0.9, 0.0, 1.0]
+    lower_rad: [-2.0, -1.8, -1.6, -1.8, -2.8, 0.0]
+    upper_rad: [2.0, 1.8, 1.6, 1.8, 2.8, 1.2]
+    max_velocity_rad_s: 2.5
+    time_constant_s: 0.03
+    gripper: {joint: gripper, open_rad: 1.0, closed_rad: 0.0}
+    objects:
+      cube: [0.22, 0.0]
+      bowl: [0.18, 0.15]
+    grasp_radius_m: 0.03
+    spawn_jitter_m: 0.0
+cameras:
+  wrist: {type: sim_camera, width: 64, height: 48}
+safety:
+  main: sim_so101

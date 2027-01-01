@@ -1,0 +1,43 @@
+# 轮式双臂人形机器人（ADR-0020）：全向底盘 + 躯干 + 头部 RGB-D 相机 + 左右两条 SO-101 近似臂。
+# 仿真在客餐厅整层场景中（tools/build_wheeled_humanoid.py → tools/build_mjcf_scene.py）。
+type: assembly
+arms:
+  left:
+    type: mujoco
+    model_path: ../assets/scenes/living_room/living_room_humanoid.xml
+    joint_prefix: left_
+    joint_names: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]
+    scene:
+      objects: [cube, cup, bowl]
+      base_body: chassis
+      base_bodies: {left: left_base, right: right_base}
+      keyframe: home
+      spawn_jitter_m: 0.0
+      light_jitter: 0.15
+      friction_range: [0.8, 1.2]
+      chain: sim_so101
+      gripper: {joint: gripper, open_rad: 1.0, closed_rad: 0.0}
+  right:
+    type: mujoco
+    model_path: ../assets/scenes/living_room/living_room_humanoid.xml
+    joint_prefix: right_
+    joint_names: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]
+cameras:
+  head:
+    type: mujoco
+    model_path: ../assets/scenes/living_room/living_room_humanoid.xml
+    camera: head_cam
+    width: 160
+    height: 120
+    with_depth: true
+base:
+  type: mujoco
+  model_path: ../assets/scenes/living_room/living_room_humanoid.xml
+  max_linear_m_s: 0.5
+  max_angular_rad_s: 1.5
+  command_timeout_s: 0.5
+  odom_noise: 0.0
+safety:
+  left: sim_so101
+  right: sim_so101
+base_safety: base_humanoid

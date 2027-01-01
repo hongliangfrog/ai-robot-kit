@@ -1,0 +1,140 @@
+[
+ {
+  "name": "hardware",
+  "enabled": true,
+  "source": "configs/hardware/wheeled_humanoid.yaml",
+  "detail": "wheeled_humanoid rev A1，37.14 kg，5 自由度臂 × 2"
+ },
+ {
+  "name": "fused_localizer",
+  "enabled": true,
+  "source": "默认",
+  "detail": "ScanMatch + EKF（无 IMU：航向用轮速）；输出 match"
+ },
+ {
+  "name": "safety_supervisor",
+  "enabled": true,
+  "source": "默认",
+  "detail": "进程内，只做指令复核（eval 不启动心跳看门狗）"
+ },
+ {
+  "name": "awareness.people",
+  "enabled": true,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "awareness.terrain",
+  "enabled": false,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "nav_quality.smooth",
+  "enabled": true,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "nav_quality.recovery",
+  "enabled": true,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "nav_quality.localization_guard",
+  "enabled": true,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "local_planner",
+  "enabled": false,
+  "source": "默认",
+  "detail": "纯追踪"
+ },
+ {
+  "name": "velocity_smoother",
+  "enabled": false,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "collision_monitor",
+  "enabled": false,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "path_check",
+  "enabled": false,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "global_planner",
+  "enabled": false,
+  "source": "默认",
+  "detail": "grid"
+ },
+ {
+  "name": "ssm",
+  "enabled": true,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "docking.v_marker",
+  "enabled": false,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "manipulation.arm_timing",
+  "enabled": true,
+  "source": "默认",
+  "detail": "min_jerk"
+ },
+ {
+  "name": "manipulation.trajopt",
+  "enabled": false,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "manipulation.trajectory_tolerance",
+  "enabled": false,
+  "source": "默认",
+  "detail": ""
+ },
+ {
+  "name": "ft_sensors",
+  "enabled": false,
+  "source": "默认",
+  "detail": "没有力传感器：力控技能报 no_force_sensor"
+ },
+ {
+  "name": "imu",
+  "enabled": false,
+  "source": "默认",
+  "detail": "未配置 robot.imu：航向只用轮速里程计（打滑时误差大）"
+ },
+ {
+  "name": "generalist",
+  "enabled": false,
+  "source": "命令行（--generalist 开启）",
+  "detail": ""
+ },
+ {
+  "name": "telemetry",
+  "enabled": false,
+  "source": "profile",
+  "detail": ""
+ },
+ {
+  "name": "mission",
+  "enabled": true,
+  "source": "默认",
+  "detail": ""
+ }
+]

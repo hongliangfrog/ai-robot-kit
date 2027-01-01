@@ -1,0 +1,18 @@
+# 底盘 + 单臂仿真（验证"加底盘只改配置"，方案 8.0.11）。
+type: assembly
+arms:
+  main:
+    type: sim_arm
+    num_joints: 3
+    lower_rad: [-3.0, -1.8, -2.4]
+    upper_rad: [3.0, 1.8, 2.4]
+cameras:
+  head: {type: sim_camera, width: 64, height: 48, with_depth: true}
+base:
+  type: sim_base
+  holonomic: true
+  max_linear_m_s: 0.3
+  max_angular_rad_s: 1.0
+  command_timeout_s: 0.5
+safety:
+  main: sim_arm3

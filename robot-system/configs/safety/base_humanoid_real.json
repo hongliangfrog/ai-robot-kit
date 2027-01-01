@@ -1,0 +1,8 @@
+{
+  "max_linear_m_s": 0.3,
+  "max_angular_rad_s": 1.0,
+  "max_linear_accel_m_s2": 0.4,
+  "max_angular_accel_rad_s2": 1.5,
+  "min_battery_v": 21.6,
+  "require_battery": true
+}

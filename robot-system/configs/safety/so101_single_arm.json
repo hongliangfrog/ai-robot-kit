@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "description": "轮式单臂 SO-101 从臂安全配置（ADR-0029）。joint_limits 由 tools/calibrate_so101.py limits --write 写入（实测行程内缩 margin），effort_limits 由 tools/calibrate_so101.py effort --write 写入。null 表示未标定，加载时会报错。速度限制首次运行取正常值的 50%（方案 6.4.5）。",
+  "joint_limits": {
+    "lower_rad": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "upper_rad": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "margin_rad": 0.1
+  },
+  "velocity_limits": {
+    "max_rad_s": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      2.0
+    ]
+  },
+  "effort_limits": {
+    "max_abs_nm": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "require_effort": true
+  },
+  "speed_scale": 0.5
+}

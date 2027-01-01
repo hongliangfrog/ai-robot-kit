@@ -1,0 +1,522 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "awareness": {
+   "additionalProperties": false,
+   "properties": {
+    "max_step_m": {
+     "maximum": 0.2,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "people": {
+     "type": "boolean"
+    },
+    "people_config": {
+     "type": "object"
+    },
+    "terrain": {
+     "type": "boolean"
+    },
+    "terrain_period_s": {
+     "minimum": 0.05,
+     "type": "number"
+    }
+   },
+   "type": [
+    "object",
+    "boolean",
+    "null"
+   ]
+  },
+  "battery": {
+   "type": "object"
+  },
+  "collision_monitor": {
+   "properties": {
+    "min_valid_frames": {
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "min_valid_ratio": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "polygons": {
+     "items": {
+      "properties": {
+       "action": {
+        "enum": [
+         "stop",
+         "slowdown",
+         "approach",
+         "limit"
+        ]
+       },
+       "name": {
+        "minLength": 1,
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "action"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "source_timeout_s": {
+     "minimum": 0.0,
+     "type": "number"
+    }
+   },
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "dock": {
+   "type": "object"
+  },
+  "docking": {
+   "properties": {
+    "v_marker": {
+     "type": "boolean"
+    }
+   },
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "extends": {
+   "description": "继承的导航配置名（configs/nav/<名>.yaml）",
+   "type": "string"
+  },
+  "floors": {
+   "type": "object"
+  },
+  "follower": {
+   "type": "object"
+  },
+  "global_planner": {
+   "properties": {
+    "file": {
+     "minLength": 1,
+     "type": "string"
+    },
+    "type": {
+     "enum": [
+      "grid",
+      "hybrid_astar",
+      "route",
+      "dstar"
+     ]
+    }
+   },
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "grasp": {
+   "type": "object"
+  },
+  "lidar": {
+   "type": "object"
+  },
+  "local_planner": {
+   "additionalProperties": false,
+   "properties": {
+    "decay_s": {
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "dwa": {
+     "type": "object"
+    },
+    "inflation_m": {
+     "maximum": 3.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "lqr": {
+     "type": "object"
+    },
+    "mppi": {
+     "type": "object"
+    },
+    "rpp": {
+     "type": "object"
+    },
+    "social": {
+     "type": "boolean"
+    },
+    "type": {
+     "enum": [
+      "dwa",
+      "rpp",
+      "mppi",
+      "lqr",
+      "none"
+     ]
+    },
+    "update_hz": {
+     "maximum": 50.0,
+     "minimum": 0.5,
+     "type": "number"
+    },
+    "voxel": {
+     "type": "boolean"
+    },
+    "window_m": {
+     "maximum": 20.0,
+     "minimum": 1.0,
+     "type": "number"
+    }
+   },
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "localization": {
+   "properties": {
+    "mode": {
+     "enum": [
+      "scan",
+      "odom"
+     ]
+    },
+    "output": {
+     "enum": [
+      "match",
+      "guarded"
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "manipulation": {
+   "additionalProperties": false,
+   "properties": {
+    "arm_timing": {
+     "enum": [
+      "min_jerk",
+      "topp"
+     ]
+    },
+    "trajectory_tolerance": {
+     "additionalProperties": false,
+     "properties": {
+      "goal_time": {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "path": {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "stopped_velocity": {
+       "minimum": 0.0,
+       "type": "number"
+      }
+     },
+     "type": "object"
+    },
+    "trajopt": {
+     "type": "boolean"
+    }
+   },
+   "type": [
+    "object",
+    "null"
+   ]
+  },
+  "map": {
+   "properties": {
+    "bounds_xy_m": {
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 4,
+     "minItems": 4,
+     "type": "array"
+    },
+    "export": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "pgm": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "nav": {
+   "type": "object"
+  },
+  "nav_quality": {
+   "additionalProperties": false,
+   "properties": {
+    "backup_m": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "localization_guard": {
+     "type": "boolean"
+    },
+    "recovery": {
+     "type": "boolean"
+    },
+    "smooth": {
+     "type": "boolean"
+    },
+    "smooth_iterations": {
+     "minimum": 0,
+     "type": "integer"
+    },
+    "smooth_step_m": {
+     "minimum": 0.01,
+     "type": "number"
+    },
+    "spin_rad_s": {
+     "minimum": 0.05,
+     "type": "number"
+    },
+    "wait_s": {
+     "minimum": 0.0,
+     "type": "number"
+    }
+   },
+   "type": [
+    "object",
+    "boolean",
+    "null"
+   ]
+  },
+  "path_check": {
+   "type": [
+    "object",
+    "boolean",
+    "null"
+   ]
+  },
+  "pedestrians": {
+   "type": "object"
+  },
+  "perception": {
+   "properties": {
+    "color_correction": {
+     "type": "object"
+    },
+    "max_width_px": {
+     "minimum": 32,
+     "type": "integer"
+    },
+    "min_score": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "mode": {
+     "enum": [
+      "pixel",
+      "gt"
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "place_targets": {
+   "type": "object"
+  },
+  "place_verify": {
+   "type": "object"
+  },
+  "places": {
+   "additionalProperties": {
+    "properties": {
+     "x_m": {
+      "type": "number"
+     },
+     "y_m": {
+      "type": "number"
+     },
+     "yaw_rad": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "x_m",
+     "y_m"
+    ],
+    "type": "object"
+   },
+   "required": [
+    "home"
+   ],
+   "type": "object"
+  },
+  "planner": {
+   "type": "object"
+  },
+  "rooms": {
+   "additionalProperties": {
+    "additionalProperties": false,
+    "properties": {
+     "inside": {
+      "type": "boolean"
+     },
+     "name_zh": {
+      "type": "string"
+     },
+     "place": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "why": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name_zh",
+     "place"
+    ],
+    "type": "object"
+   },
+   "type": "object"
+  },
+  "schema_version": {
+   "minimum": 1,
+   "type": "integer"
+  },
+  "ssm": {
+   "type": [
+    "object",
+    "boolean",
+    "null"
+   ]
+  },
+  "velocity_smoother": {
+   "properties": {
+    "feedback": {
+     "enum": [
+      "open_loop",
+      "closed_loop",
+      "OPEN_LOOP",
+      "CLOSED_LOOP"
+     ]
+    },
+    "max_accel": {
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 3,
+     "minItems": 3,
+     "type": "array"
+    },
+    "max_decel": {
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 3,
+     "minItems": 3,
+     "type": "array"
+    },
+    "max_velocity": {
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 3,
+     "minItems": 3,
+     "type": "array"
+    },
+    "min_velocity": {
+     "items": {
+      "type": "number"
+     },
+     "maxItems": 3,
+     "minItems": 3,
+     "type": "array"
+    }
+   },
+   "type": [
+    "object",
+    "boolean",
+    "null"
+   ]
+  },
+  "world": {
+   "properties": {
+    "config": {
+     "type": "object"
+    },
+    "surfaces": {
+     "additionalProperties": {
+      "properties": {
+       "bounds_xy_m": {
+        "items": {
+         "type": "number"
+        },
+        "maxItems": 4,
+        "minItems": 4,
+        "type": "array"
+       },
+       "margin_m": {
+        "maximum": 0.2,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       "names": {
+        "items": {
+         "minLength": 1,
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "place": {
+        "minLength": 1,
+        "type": "string"
+       },
+       "room": {
+        "type": "string"
+       },
+       "z_m": {
+        "maximum": 1.6,
+        "minimum": 0.1,
+        "type": "number"
+       }
+      },
+      "required": [
+       "bounds_xy_m",
+       "z_m",
+       "place"
+      ],
+      "type": "object"
+     },
+     "type": "object"
+    },
+    "vocabulary": {
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  }
+ },
+ "title": "导航配置（schema_version 2）",
+ "type": "object"
+}

@@ -1,0 +1,85 @@
+# 能力目录（迭代 v65）：机器人能做什么、依赖什么、验证到什么程度。
+#
+# requires：装配清单（emb_apps.assembly）里的组件名，全部 enabled 时这项能力才可用（emb_apps.capabilities.available）。
+# status：sim_eval（仿真整机评测验证过）| unit（只有单元 / 替身测试）| none（仅有接口）。**没有一项是 real（真机验证）**。
+# evidence：验证证据（仓库内路径）；limits：用户可见的已知限制（进操作员手册）。
+# frozen：true = 冻结能力（docs/product/frozen.md），不对外宣称；主线（pick_place / navigate）不冻结。
+schema_version: 1
+capabilities:
+  - id: pick_place
+    title: 把东西拿到指定地方
+    examples: ["把红色方块放到碗里", "把杯子放到柜台上"]
+    requires: [mission, safety_supervisor, nav_quality.recovery]
+    status: sim_eval
+    evidence: tools/eval_humanoid.py
+    metrics: "仿真每条件 50 次：总体 131/150 = 87.3% [81.1%, 91.7%]（统一装配，2026-10-30，docs/experiments/2026-10-29-humanoid-m1-50.md）"
+    limits:
+      - 物体需在台面上、单手可握（夹爪开口 ≤ 6 cm，重量 ≤ 0.25 kg）
+      - 台面高度约 0.65 ~ 1.1 m；低于约 0.6 m（茶几、电视柜）够不到（tools/hw_gen.py reach 实测）
+  - id: find_object
+    title: 找东西
+    examples: ["绿色的杯子在哪"]
+    requires: [generalist]
+    status: sim_eval
+    frozen: true
+    evidence: tools/eval_generalist.py
+    limits:
+      - 只能找到巡视时看过的台面上的物体
+  - id: navigate
+    title: 去指定地点
+    examples: ["去沙发那边", "回家"]
+    requires: [nav_quality.smooth, nav_quality.localization_guard, ssm]
+    status: sim_eval
+    evidence: tools/eval_humanoid.py
+    limits:
+      - 激光平面（0.25 m）以下的矮障碍看不到（门槛、宠物、线缆）
+      - 不能上下楼梯；换楼层需要电梯（人工或楼宇网关）
+  - id: tidy_table
+    title: 收拾台面
+    examples: ["收拾一下餐桌"]
+    requires: [generalist, mission]
+    status: sim_eval
+    frozen: true
+    evidence: tools/soak_test.py
+    limits:
+      - 只收拾能识别、能抓起的物体
+  - id: clarify
+    title: 听不清时追问
+    examples: ["把红色的东西放到柜台上（有两个红色物体）"]
+    requires: [generalist]
+    status: sim_eval
+    frozen: true
+    evidence: tools/eval_generalist.py
+  - id: recharge
+    title: 自动回充
+    examples: ["（电量低时自动）"]
+    requires: [mission]
+    status: unit
+    evidence: packages/emb_apps/tests
+    limits:
+      - 充电桩需贴 V 形标识才能精确对准（docking.v_marker）
+  - id: wipe
+    title: 擦拭台面
+    examples: ["擦一下桌子"]
+    requires: [ft_sensors]
+    status: unit
+    frozen: true
+    evidence: packages/emb_apps/tests/test_apps_force_wiring.py
+    limits:
+      - 需要腕部六维力传感器；没有时明确拒绝（E-MAN-018）
+  - id: elevator
+    title: 自动乘电梯换楼层
+    examples: ["去二楼卧室"]
+    requires: [building_gateway, floors]
+    status: unit
+    frozen: true
+    evidence: packages/emb_apps/tests/test_apps_building_gateway_manifest.py
+    limits:
+      - 需要物业楼宇网关接口；没有时请人帮忙按电梯
+  - id: remote_takeover
+    title: 远程接管
+    examples: ["（操作员在控制台接管）"]
+    requires: [robot_service]
+    status: unit
+    frozen: true
+    evidence: packages/emb_apps/tests

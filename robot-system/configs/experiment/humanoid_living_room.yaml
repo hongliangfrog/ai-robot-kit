@@ -1,0 +1,24 @@
+# 轮式双臂人形机器人：客餐厅自主导航 + 干活（ADR-0020）。
+# 策略不在这里配置：操作由技能层（IK 轨迹）执行，导航由 Navigator 执行，任务由规划器编排。
+defaults:
+  - robot: wheeled_humanoid
+
+name: humanoid_living_room
+seed: 0
+sim: true
+nav: living_room             # configs/nav/<名>.yaml
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.1
+  timeout_s: 30.0
+  max_action_age_s: 1.0
+# 仅仿真实验：开发机满载（训练 + 模拟器 + 仿真同时跑）时仿真线程会停顿几秒，2 s 的心跳看门狗会把空闲机器人锁存成急停。
+# 真机配置不要设（默认 2 s，serve-robot 对真机超过 2 s 直接报错）。
+supervisor:
+  heartbeat_timeout_s: 8.0
+# 仅仿真实验：开发机 CPU 封装温度长期 85 ~ 93°C（x86_pkg_temp），按默认 92°C 会让服务开机即 FAULT。
+# 真机配置不要放宽（默认 warn 80 / crit 92，见 emb_apps/resources.py）。
+product:
+  host_resources:
+    temp_warn_c: 90.0
+    temp_crit_c: 100.0

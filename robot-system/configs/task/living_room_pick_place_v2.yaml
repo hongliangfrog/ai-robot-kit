@@ -1,0 +1,26 @@
+# 客餐厅餐桌：把方块放进碗里，学习策略协议 v2（learning-deploy-plan B1 / B6）。
+# 与 v1（living_room_pick_place.yaml）的区别：物体位置在区域内连续均匀采样、带偏航角，另划一块不重叠的分布外区域。
+# 协议写定后不改；要改就新建 v3。坐标为世界坐标（米）；机器人基座在 (2.58, 8.62, 0.75)，面朝 -X。
+#
+# 区域（俯视，x 越小离机器人越远）：
+#   train：x ∈ [2.32, 2.40]，y ∈ [8.56, 8.64]，偏航 ±0.3 rad —— 示教和分布内评测都从这里采样（种子不同）
+#   ood_far：x ∈ [2.27, 2.30]，y ∈ [8.585, 8.615] —— 比训练区域再远 2～5 cm，训练集里没有
+type: sim_pick_place
+arm: main
+object: cube
+target: bowl
+initial_q_rad: [0.0, -0.6, 1.2, 0.9, 0.0, 1.0]
+success_radius_m: 0.04
+success_height_m: 0.06
+hold_steps: 5
+drop_height_m: 0.6            # 物体低于桌面（0.75 m）一段即判掉落
+workspace_radius_m: 12.0      # 世界坐标下不按原点半径判断出界
+protocol:
+  trials_per_condition: 50
+  seed: 0
+  shuffle: true
+  conditions:
+    - name: train_region
+      params: {object_xy_m: [2.36, 8.60], object_noise_m: 0.04, object_yaw_noise_rad: 0.3}
+    - name: ood_far
+      params: {object_xy_m: [2.285, 8.60], object_noise_m: 0.015, object_yaw_noise_rad: 0.3}

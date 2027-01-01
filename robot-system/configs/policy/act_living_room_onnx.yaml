@@ -1,0 +1,13 @@
+# ACT 的 ONNX 部署版（learning-deploy-plan C2 / C3）：tools/export_onnx.py 的产物，前后处理在运行时里做。
+#   impl: python —— emb_policies.ort_runtime（ONNX Runtime Python）；impl: cpp —— emb_runtime C++ 运行时（pybind11）
+# 换精度 / 实现用命令行覆盖：policy.model_path=.../act_int8_static_minmax.onnx policy.impl=cpp
+# 归一化文件不随量化变化，所有变体共用 FP32 导出时写的那份。
+type: runtime
+backend: onnx
+impl: python
+threads: 4
+model_path: ${env:EMB_DATA_DIR,~/emb_data}/models/act_living_room/act_fp32.onnx
+normalizer_path: ${env:EMB_DATA_DIR,~/emb_data}/models/act_living_room/act_fp32.normalizer.json
+state_keys: [main]
+horizon: 100
+dt_s: 0.0333333

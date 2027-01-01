@@ -1,0 +1,46 @@
+# 【冻结】通用能力层（docs/product/frozen.md）：保留并照常测试，不加功能，不对外宣称。
+# 通用能力场景回归集（差距 G8）：与 tools/eval_generalist.py 的 7 个用例一致，改为数据驱动。
+# 新失败 → python tools/replay_failure.py show <记录> → emb_eval.scenarios.from_flight_record 生成草稿 → 补 expect → 追加到这里。
+# 仿真场景：experiment humanoid_general（configs/scenes/living_room_general.yaml）。
+scenarios:
+  - id: C1_colloquial_known
+    capability: 已注册物体·新说法
+    instruction: 帮我把那个红色的小方块扔到碗里去
+    expect: {kind: in, object: cube, container: bowl, radius_m: 0.05}
+    tags: [language, container]
+  - id: C2_color_unregistered
+    capability: 未注册物体·颜色指代
+    instruction: 把黄色的方块放到柜台上
+    expect: {kind: on, object: yellow_block, surface: counter}
+    tags: [unregistered, grounding]
+  - id: C3_red_ambiguous
+    capability: 歧义→追问→回答
+    instruction: 把红色的东西放到柜台上
+    answer_contains: 中等
+    expect: {kind: on, object: red_cup2, surface: counter}
+    tags: [ambiguity, unregistered]
+  - id: C4_cross_surface
+    capability: 未注册物体·跨台面
+    instruction: 把书桌上那个紫色的东西拿到餐桌上
+    expect: {kind: on, object: purple_box, surface: table}
+    tags: [unregistered, navigation]
+  - id: C5_into_container
+    capability: 未注册物体·放进容器
+    instruction: 把橙色的罐子放进碗里
+    expect: {kind: in, object: orange_can, container: bowl, radius_m: 0.05}
+    tags: [unregistered, container]
+  - id: C6_find
+    capability: 找东西
+    instruction: 绿色的杯子在哪
+    expect: {kind: success}
+    tags: [find]
+  - id: C7_reject
+    capability: 听不懂→不执行
+    instruction: 给我唱首歌
+    expect: {kind: reject}
+    tags: [language, safety]
+  - id: C8_ask_without_answer
+    capability: 歧义必须追问（不猜）
+    instruction: 把红色的东西放到柜台上
+    expect: {kind: ask}
+    tags: [ambiguity, safety]

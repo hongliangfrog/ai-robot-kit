@@ -1,0 +1,18 @@
+{
+  "name": "WDH-1",
+  "model": "WDH-1S",
+  "overall_size_ready_pose_m": {
+    "width_x": 0.897,
+    "depth_y": 0.802,
+    "height_z": 1.64
+  },
+  "dof_total": 26,
+  "joints": [
+    {
+      "name": "wheel_fl",
+      "type": "continuous",
+      "parent": "base_link",
+      "child": "wheel_fl_link"
+    }
+  ]
+}

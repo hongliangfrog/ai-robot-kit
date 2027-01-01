@@ -1,0 +1,10 @@
+# C++ 运行时（emb_runtime）策略。需要编译 pybind11 绑定（EMB_RUNTIME_BUILD_PYTHON=ON）。
+# linear 后端读取 JSON 模型描述，用于联调与一致性测试；真模型改为 backend: onnx 并给出 .onnx 路径。
+type: runtime
+backend: linear
+model_path: ../packages/emb_runtime/tests/data/linear_model.json
+normalizer_path: ../packages/emb_runtime/tests/data/normalizer.json
+state_keys: [main]
+feature_keys: [goal_q_rad]
+horizon: 1
+dt_s: 0.0333333

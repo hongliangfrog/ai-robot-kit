@@ -1,0 +1,17 @@
+# ACT 部署版的闭环评测（learning-deploy-plan C2 / C3 / C4）：与 living_room_act 同一协议、同一执行方式，只换推理实现。
+#   $EMB_TRAIN_PY tools/emb.py eval -e living_room_act_onnx [policy.impl=cpp] [policy.model_path=...]
+defaults:
+  - robot: living_room_so101
+  - policy: act_living_room_onnx
+  - task: living_room_pick_place_v2
+
+name: living_room_act_onnx
+seed: 0
+sim: true
+loop:
+  control_hz: 30.0
+  policy_period_s: 1.0
+  executor_mode: latest
+  ensemble_k: 0.01
+  timeout_s: 20.0
+  max_action_age_s: 0.5

@@ -1,0 +1,112 @@
+# 【冻结】通用能力层（docs/product/frozen.md）：保留并照常测试，不加功能，不对外宣称。
+# 通用性评测场景（ADR-0023）：与 living_room_humanoid 同一个客餐厅，但摆了**机器人从没注册过**的物体，
+# 多个同类实例、分布在不同台面上。用来验证：开放词汇感知、场景图、自由说法、指代消解、追问、任意台面放置。
+# 由 tools/build_mjcf_scene.py 读取，生成 assets/scenes/living_room/living_room_general.xml。
+source: ../../assets/scenes/living_room/scene.json
+output: ../../assets/scenes/living_room/living_room_general.xml
+robot: ../../assets/robots/wheeled_humanoid/wheeled_humanoid.xml
+model_name: living_room_general
+
+workspace:
+  center_xy_m: [1.95, 4.75]
+  collide_radius_m: 6.0
+  visual_radius_m: 7.0
+  min_half_extent_m: 0.01
+
+ground_plane: true
+physics: {cone: elliptic, impratio: 10}
+drop_collections: [Ceiling]
+visual_only_collections: [Kitchen, Bathroom, Corridor]
+drop_prefixes: [Chandelier_, Pendant_, Plank_Groove, Crown_, Balcony_Glass, WinN_Glass, Slider_Glass,
+                Garment, Bike_, Guitar_String, Wine, Cable_, PowerStrip_, Pen, WoodPanel_Gap, TallCab_Gap,
+                HangingStrap, Door_E_Line]
+visual_only_prefixes: [Curtain_, Art, WallClock_, Blanket_, Jacket_, FloorMat, Cushion_, Plant_Stem, Radiator_,
+                       Skirt_, Books_, Mags_, Mag_Cover, Laptop2_, Keyboard, Printer_, UpperOpen_, Backpack]
+
+robot_base:
+  pos_m: [0.0, 0.0, 0.0]
+  yaw_deg: 0
+
+remove_objects: [DT_Laptop, DT_Laptop_Lid, DT_Bag, DT_Box, DT_Cup, DT_Cloth, TissueBox, SnackBox, Jar_Green]
+
+# 物体：cube / cup / bowl 与原场景一致（原型库认识）；其余全部是新物体（原型库不认识）。
+objects:
+  cube:                       # 已注册：红色方块（餐桌）
+    geom: box
+    half_extents_m: [0.015, 0.015, 0.015]
+    pos_m: [2.46, 8.42, 0.765]
+    mass_kg: 0.03
+    rgba: [0.85, 0.2, 0.2, 1]
+    friction: [1.0, 0.005, 0.0001]
+  cup:                        # 已注册：绿色杯子（餐桌）
+    geom: cylinder
+    collision: box
+    half_extents_m: [0.016, 0.016, 0.03]
+    pos_m: [2.26, 8.40, 0.78]
+    mass_kg: 0.04
+    rgba: [0.2, 0.7, 0.3, 1]
+    friction: [1.0, 0.05, 0.001]
+  bowl:                       # 已注册：蓝色碗（柜台）
+    geom: tray
+    half_extents_m: [0.05, 0.05, 0.02]
+    wall_m: 0.004
+    pos_m: [0.53, 7.52, 0.94]
+    mass_kg: 0.12
+    rgba: [0.2, 0.4, 0.85, 1]
+  yellow_block:               # 新：黄色方块（餐桌，和红方块同形状不同颜色 → 测颜色指代）
+    geom: box
+    half_extents_m: [0.015, 0.015, 0.015]
+    pos_m: [2.36, 8.44, 0.765]
+    mass_kg: 0.03
+    rgba: [0.92, 0.8, 0.15, 1]
+    friction: [1.0, 0.005, 0.0001]
+  red_cup2:                   # 新：第二个杯子（红色，餐桌）→ "杯子" 有歧义，"红杯子" 无歧义
+    geom: cylinder
+    collision: box
+    half_extents_m: [0.016, 0.016, 0.03]
+    pos_m: [2.56, 8.42, 0.78]
+    mass_kg: 0.04
+    rgba: [0.85, 0.15, 0.2, 1]
+    friction: [1.0, 0.05, 0.001]
+  purple_box:                 # 新：紫色扁盒子（书桌南端，台面 y 2.60 起）
+    geom: box
+    half_extents_m: [0.022, 0.018, 0.012]
+    pos_m: [0.64, 2.72, 0.762]
+    mass_kg: 0.03
+    rgba: [0.55, 0.25, 0.75, 1]
+    friction: [1.0, 0.005, 0.0001]
+  orange_can:                 # 新：橙色罐子（柜台）
+    geom: cylinder
+    collision: box
+    half_extents_m: [0.016, 0.016, 0.035]
+    pos_m: [0.50, 7.70, 0.955]
+    mass_kg: 0.04
+    rgba: [0.95, 0.5, 0.1, 1]
+    friction: [1.0, 0.05, 0.001]
+
+pedestrians:
+  person1: {park_m: [1.0, -1.2, 0.0], radius_m: 0.2, height_m: 1.7}
+
+charging_dock:
+  pos_m: [3.82, 6.65, 0.10]
+  half_extents_m: [0.06, 0.18, 0.10]
+
+cameras:
+  overview_cam:
+    pos_m: [1.95, 0.4, 3.2]
+    lookat_m: [1.95, 5.2, 0.0]
+    fovy_deg: 70
+  dining_cam:
+    pos_m: [3.4, 6.6, 1.9]
+    lookat_m: [1.6, 8.3, 0.7]
+    fovy_deg: 65
+
+max_lights: 8
+keyframe:
+  name: home
+  arm_qpos: [1.95, 3.0, 1.5708,
+             0.0, -1.75, 1.55, 1.75, 0.0, 1.0, 0.022, 0.022,
+             0.0, -1.75, 1.55, 1.75, 0.0, 1.0, 0.022, 0.022]
+  ctrl: [0, 0, 0,
+         0.0, -1.75, 1.55, 1.75, 0.0, 1.0,
+         0.0, -1.75, 1.55, 1.75, 0.0, 1.0]

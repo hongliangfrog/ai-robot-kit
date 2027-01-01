@@ -1,0 +1,14 @@
+# 【冻结】通用能力层（docs/product/frozen.md）：保留并照常测试，不加功能，不对外宣称。
+# 通用能力评测（ADR-0023）：客餐厅 + 未注册物体；配合 emb serve-robot --generalist 或 tools/eval_generalist.py。
+defaults:
+  - robot: wheeled_humanoid_general
+
+name: humanoid_general
+seed: 0
+sim: true
+nav: living_room             # 同一张地图、同样的支撑面（world.surfaces）
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.1
+  timeout_s: 30.0
+  max_action_age_s: 1.0

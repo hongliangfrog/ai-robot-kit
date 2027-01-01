@@ -1,0 +1,15 @@
+# 运动学场景 + 脚本专家：抓取放置流程的上限参考与 CI 冒烟（无物理引擎）。
+defaults:
+  - robot: sim_so101_kinematic
+  - policy: expert_pick_place
+  - task: sim_pick_place
+
+name: sim_pick_place_expert
+seed: 0
+sim: true
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.1
+  timeout_s: 20.0
+  executor_mode: latest
+  max_action_age_s: 0.5

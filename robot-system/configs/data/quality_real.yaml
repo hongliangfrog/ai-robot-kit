@@ -1,0 +1,15 @@
+# 真机示教质检阈值（ADR-0030）：与 quality_default.yaml 只差 max_camera_lag_s。
+# 真机相机驱动（RealSense）在后台线程取帧、read() 返回最新一帧：30 fps 相机配 30 Hz 控制循环、两边时钟不同步，
+# 图像与观测的时间差天然在 0 ~ 33.3 ms 之间均匀分布，默认阈值 33 ms 会让几乎每条真机示教都判 camera_lag 不通过
+# （无硬件干跑录制 5 条：最大时间差 33.1 ~ 33.2 ms，5 条全不通过）。放宽到 1.5 个帧周期。
+#   emb data-check --root <episodes> --thresholds configs/data/quality_real.yaml --split …
+max_drop_rate: 0.01
+max_action_lag_s: 0.05
+max_joint_step_rad: 0.35
+idle_eps_rad: 0.001
+max_idle_s: 3.0
+dark_mean: 20.0
+bright_mean: 235.0
+max_camera_lag_s: 0.050            # 1.5 × 帧周期（30 fps）
+max_camera_skew_s: 0.033
+required_meta: [task, object_id, position_id, operator]

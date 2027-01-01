@@ -1,0 +1,18 @@
+# 训练 / 导出环境（learning-deploy-plan A5）：装在 /data/venvs/emb-train，不进主 .venv。
+# 由 tools/setup_train_env.sh 安装；改版本时同步更新 docs/guides/porting.md 的"训练环境"一节。
+#
+# torch 必须用 cu126 构建：PyTorch 2.8 起 cu128 / cu129 构建去掉了 Pascal（sm_61，GTX 1060），cu126 仍保留。
+# lerobot 0.6.1 要求 torch < 2.12，numpy < 2.3。
+--extra-index-url https://download.pytorch.org/whl/cu126
+torch==2.11.0+cu126
+torchvision==0.26.0+cu126
+lerobot[training,feetech]==0.6.1
+mujoco==3.8.1
+onnx==1.23.2
+onnxruntime==1.31.1
+onnxscript==0.7.2
+tensorboard==2.21.0
+pybind11==3.0.1
+scipy==1.18.1
+pyyaml==6.0.3
+pytest==9.2.0

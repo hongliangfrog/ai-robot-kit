@@ -1,0 +1,379 @@
+{
+  "name": "WDH-1",
+  "model": "WDH-1S",
+  "full_name": "Wheeled Dual-arm Humanoid, Gen 1",
+  "overall_size_ready_pose_m": {
+    "width_x": 0.897,
+    "depth_y": 0.802,
+    "height_z": 1.64
+  },
+  "footprint_m": {
+    "width_x": 0.65,
+    "depth_y": 0.62
+  },
+  "dof": {
+    "mobile_base (wheels)": 4,
+    "lift": 1,
+    "waist": 1,
+    "neck": 2,
+    "arms": 14,
+    "grippers": 4
+  },
+  "dof_total": 26,
+  "estimated_mass_kg": 72.1,
+  "mesh_objects": 164,
+  "joints": [
+    {
+      "name": "wheel_fl",
+      "type": "continuous",
+      "axis": "X",
+      "parent": "base_link",
+      "child": "wheel_fl_link",
+      "limits": null,
+      "limit_unit": "deg",
+      "effort": 25.0,
+      "velocity": 20.0
+    },
+    {
+      "name": "wheel_fr",
+      "type": "continuous",
+      "axis": "X",
+      "parent": "base_link",
+      "child": "wheel_fr_link",
+      "limits": null,
+      "limit_unit": "deg",
+      "effort": 25.0,
+      "velocity": 20.0
+    },
+    {
+      "name": "wheel_rl",
+      "type": "continuous",
+      "axis": "X",
+      "parent": "base_link",
+      "child": "wheel_rl_link",
+      "limits": null,
+      "limit_unit": "deg",
+      "effort": 25.0,
+      "velocity": 20.0
+    },
+    {
+      "name": "wheel_rr",
+      "type": "continuous",
+      "axis": "X",
+      "parent": "base_link",
+      "child": "wheel_rr_link",
+      "limits": null,
+      "limit_unit": "deg",
+      "effort": 25.0,
+      "velocity": 20.0
+    },
+    {
+      "name": "lift",
+      "type": "prismatic",
+      "axis": "Z",
+      "parent": "base_link",
+      "child": "lift_link",
+      "limits": [
+        0.0,
+        0.2
+      ],
+      "limit_unit": "m",
+      "effort": 800.0,
+      "velocity": 0.1
+    },
+    {
+      "name": "waist_pitch",
+      "type": "revolute",
+      "axis": "X",
+      "parent": "lift_link",
+      "child": "waist_pitch_link",
+      "limits": [
+        -15,
+        45
+      ],
+      "limit_unit": "deg",
+      "effort": 150.0,
+      "velocity": 1.5
+    },
+    {
+      "name": "neck_yaw",
+      "type": "revolute",
+      "axis": "Z",
+      "parent": "waist_pitch_link",
+      "child": "neck_yaw_link",
+      "limits": [
+        -90,
+        90
+      ],
+      "limit_unit": "deg",
+      "effort": 8.0,
+      "velocity": 3.0
+    },
+    {
+      "name": "neck_pitch",
+      "type": "revolute",
+      "axis": "X",
+      "parent": "neck_yaw_link",
+      "child": "neck_pitch_link",
+      "limits": [
+        -30,
+        40
+      ],
+      "limit_unit": "deg",
+      "effort": 8.0,
+      "velocity": 3.0
+    },
+    {
+      "name": "shoulder_pitch_L",
+      "type": "revolute",
+      "axis": "X",
+      "parent": "waist_pitch_link",
+      "child": "shoulder_pitch_L_link",
+      "limits": [
+        -180,
+        60
+      ],
+      "limit_unit": "deg",
+      "effort": 80,
+      "velocity": 2.5
+    },
+    {
+      "name": "shoulder_roll_L",
+      "type": "revolute",
+      "axis": "Y",
+      "parent": "shoulder_pitch_L_link",
+      "child": "shoulder_roll_L_link",
+      "limits": [
+        -100,
+        10
+      ],
+      "limit_unit": "deg",
+      "effort": 80,
+      "velocity": 2.5
+    },
+    {
+      "name": "shoulder_yaw_L",
+      "type": "revolute",
+      "axis": "Z",
+      "parent": "shoulder_roll_L_link",
+      "child": "shoulder_yaw_L_link",
+      "limits": [
+        -150,
+        150
+      ],
+      "limit_unit": "deg",
+      "effort": 40,
+      "velocity": 3.0
+    },
+    {
+      "name": "elbow_L",
+      "type": "revolute",
+      "axis": "X",
+      "parent": "shoulder_yaw_L_link",
+      "child": "elbow_L_link",
+      "limits": [
+        -145,
+        0
+      ],
+      "limit_unit": "deg",
+      "effort": 40,
+      "velocity": 3.0
+    },
+    {
+      "name": "wrist_yaw_L",
+      "type": "revolute",
+      "axis": "Z",
+      "parent": "elbow_L_link",
+      "child": "wrist_yaw_L_link",
+      "limits": [
+        -170,
+        170
+      ],
+      "limit_unit": "deg",
+      "effort": 12,
+      "velocity": 4.0
+    },
+    {
+      "name": "wrist_pitch_L",
+      "type": "revolute",
+      "axis": "X",
+      "parent": "wrist_yaw_L_link",
+      "child": "wrist_pitch_L_link",
+      "limits": [
+        -90,
+        90
+      ],
+      "limit_unit": "deg",
+      "effort": 12,
+      "velocity": 4.0
+    },
+    {
+      "name": "wrist_roll_L",
+      "type": "revolute",
+      "axis": "Z",
+      "parent": "wrist_pitch_L_link",
+      "child": "wrist_roll_L_link",
+      "limits": [
+        -170,
+        170
+      ],
+      "limit_unit": "deg",
+      "effort": 12,
+      "velocity": 4.0
+    },
+    {
+      "name": "finger_1_L",
+      "type": "prismatic",
+      "axis": "X",
+      "parent": "wrist_roll_L_link",
+      "child": "finger_1_L_link",
+      "limits": [
+        -0.015,
+        0.018
+      ],
+      "limit_unit": "m",
+      "effort": 40.0,
+      "velocity": 0.05
+    },
+    {
+      "name": "finger_2_L",
+      "type": "prismatic",
+      "axis": "X",
+      "parent": "wrist_roll_L_link",
+      "child": "finger_2_L_link",
+      "limits": [
+        -0.018,
+        0.015
+      ],
+      "limit_unit": "m",
+      "effort": 40.0,
+      "velocity": 0.05
+    },
+    {
+      "name": "shoulder_pitch_R",
+      "type": "revolute",
+      "axis": "X",
+      "parent": "waist_pitch_link",
+      "child": "shoulder_pitch_R_link",
+      "limits": [
+        -180,
+        60
+      ],
+      "limit_unit": "deg",
+      "effort": 80,
+      "velocity": 2.5
+    },
+    {
+      "name": "shoulder_roll_R",
+      "type": "revolute",
+      "axis": "Y",
+      "parent": "shoulder_pitch_R_link",
+      "child": "shoulder_roll_R_link",
+      "limits": [
+        -10,
+        100
+      ],
+      "limit_unit": "deg",
+      "effort": 80,
+      "velocity": 2.5
+    },
+    {
+      "name": "shoulder_yaw_R",
+      "type": "revolute",
+      "axis": "Z",
+      "parent": "shoulder_roll_R_link",
+      "child": "shoulder_yaw_R_link",
+      "limits": [
+        -150,
+        150
+      ],
+      "limit_unit": "deg",
+      "effort": 40,
+      "velocity": 3.0
+    },
+    {
+      "name": "elbow_R",
+      "type": "revolute",
+      "axis": "X",
+      "parent": "shoulder_yaw_R_link",
+      "child": "elbow_R_link",
+      "limits": [
+        -145,
+        0
+      ],
+      "limit_unit": "deg",
+      "effort": 40,
+      "velocity": 3.0
+    },
+    {
+      "name": "wrist_yaw_R",
+      "type": "revolute",
+      "axis": "Z",
+      "parent": "elbow_R_link",
+      "child": "wrist_yaw_R_link",
+      "limits": [
+        -170,
+        170
+      ],
+      "limit_unit": "deg",
+      "effort": 12,
+      "velocity": 4.0
+    },
+    {
+      "name": "wrist_pitch_R",
+      "type": "revolute",
+      "axis": "X",
+      "parent": "wrist_yaw_R_link",
+      "child": "wrist_pitch_R_link",
+      "limits": [
+        -90,
+        90
+      ],
+      "limit_unit": "deg",
+      "effort": 12,
+      "velocity": 4.0
+    },
+    {
+      "name": "wrist_roll_R",
+      "type": "revolute",
+      "axis": "Z",
+      "parent": "wrist_pitch_R_link",
+      "child": "wrist_roll_R_link",
+      "limits": [
+        -170,
+        170
+      ],
+      "limit_unit": "deg",
+      "effort": 12,
+      "velocity": 4.0
+    },
+    {
+      "name": "finger_1_R",
+      "type": "prismatic",
+      "axis": "X",
+      "parent": "wrist_roll_R_link",
+      "child": "finger_1_R_link",
+      "limits": [
+        -0.015,
+        0.018
+      ],
+      "limit_unit": "m",
+      "effort": 40.0,
+      "velocity": 0.05
+    },
+    {
+      "name": "finger_2_R",
+      "type": "prismatic",
+      "axis": "X",
+      "parent": "wrist_roll_R_link",
+      "child": "finger_2_R_link",
+      "limits": [
+        -0.018,
+        0.015
+      ],
+      "limit_unit": "m",
+      "effort": 40.0,
+      "velocity": 0.05
+    }
+  ]
+}

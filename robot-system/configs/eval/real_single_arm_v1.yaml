@@ -1,0 +1,11 @@
+# 轮式单臂真机整机任务评测协议 v1（ADR-0029；tools/eval_real_mission.py）。写定后不改；要改就新建 v2。
+# 与仿真 M1（tools/eval_humanoid.py）同一条指令、同两类条件，便于把真机结果与仿真对照（sim-to-real 差距）。
+# 位置以"餐桌标记点"为准：上机前在桌面贴一个十字标记，量出它在地图坐标系中的位置，写进 configs/nav/home_real_full.yaml 的地点。
+instruction: 把红色方块放到碗里
+trials_per_condition: 20          # 真机单次约 1~2 分钟；20 次的 Wilson 95% 区间宽度约 ±15 个百分点
+success: 机器人停止后方块完全在碗内，且全程无人接触机器人和物体
+conditions:
+  - name: seen
+    setup: 方块放在餐桌标记点（±2 cm），碗放在柜台标记点；灯光为日常照明
+  - name: shifted
+    setup: 方块沿桌沿偏离标记点 4~6 cm（左右交替），其余同 seen

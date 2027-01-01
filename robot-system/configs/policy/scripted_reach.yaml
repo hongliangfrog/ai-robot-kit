@@ -1,0 +1,7 @@
+# 确定性关节空间到达策略（评测流程基线）。action_names 由机器人配置自动提供。
+type: goal_reach
+goal_feature: goal_q_rad
+gain: 0.5
+max_step_rad: 0.08
+horizon: 5
+dt_s: 0.1

@@ -1,0 +1,70 @@
+# 分层依赖规则（docs/adr/0004-dependency-rule-checker.md）。
+# 由 tools/check_layers.py 在 CI 中强制检查。
+#
+# packages: 每个包允许依赖的本项目包（未列出 = 禁止）。
+# third_party: 受限的第三方模块只能在列出的模块路径（前缀匹配）中 import。
+# 未列在 third_party 中的第三方模块（numpy、yaml 等）不受限制。
+
+packages:
+  emb_core: []
+  emb_hal: [emb_core]
+  emb_safety: [emb_core]
+  emb_inference: [emb_core]
+  emb_mapping: [emb_core]
+  emb_data: [emb_core]
+  emb_policies: [emb_core, emb_inference]
+  emb_skills: [emb_core, emb_safety, emb_policies]
+  emb_task: [emb_core]
+  emb_eval: [emb_core, emb_hal, emb_safety, emb_policies, emb_skills, emb_data]
+  emb_apps:
+    - emb_core
+    - emb_hal
+    - emb_safety
+    - emb_inference
+    - emb_mapping
+    - emb_data
+    - emb_policies
+    - emb_skills
+    - emb_task
+    - emb_eval
+  # 平台缺口 G3：ROS 2 桥接（最外层；convert 只依赖 emb_core，node 组装服务时依赖 emb_apps）
+  emb_ros: [emb_core, emb_apps]
+
+third_party:
+  lerobot:
+    - emb_hal.so101
+    - emb_policies.lerobot_policy
+    - emb_data.lerobot_export
+  torch:
+    - emb_policies.lerobot_policy
+    - emb_data.lerobot_export
+  mujoco:
+    - emb_hal.mujoco
+  cv2:
+    - emb_hal.opencv_camera
+  serial:
+    - emb_hal.real_base
+  rplidar:
+    - emb_hal.real_lidar
+  pyrealsense2:
+    - emb_hal.realsense_camera
+  emb_runtime_py:
+    - emb_policies.runtime_policy
+  rclpy:
+    - emb_ros
+  can:
+    - emb_hal.canopen
+  gymnasium:
+    - emb_eval.gym_bridge
+  gym_pusht:
+    - emb_eval.gym_bridge
+  gym_aloha:
+    - emb_eval.gym_bridge
+  onnxruntime:
+    - emb_policies.quantize   # 静态量化（只在 quantize_onnx_static 调用时导入）
+    - emb_policies.ort_runtime   # ONNX Runtime Python 实现（learning-deploy-plan C2）
+  mcap:
+    - emb_data.mcap_log
+    - emb_data.telemetry
+  pytest:
+    - __never__

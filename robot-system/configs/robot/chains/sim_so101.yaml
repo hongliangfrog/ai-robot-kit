@@ -1,0 +1,12 @@
+# 仿真用 SO-101 近似运动学链（5 个臂关节，不含夹爪），与 configs/robot/sim_so101_kinematic.yaml 配套。
+# 数值为近似值，只用于仿真流程；真机链见 so101_arm.yaml（待按官方 URDF 核对）。
+name: sim_so101
+base_frame: base
+tip_frame: gripper_tcp
+joints:
+  - {name: shoulder_pan, xyz_m: [0.0, 0.0, 0.06], rpy_rad: [0.0, 0.0, 0.0], axis: [0, 0, 1]}
+  - {name: shoulder_lift, xyz_m: [0.0, 0.0, 0.05], rpy_rad: [0.0, 0.0, 0.0], axis: [0, 1, 0]}
+  - {name: elbow_flex, xyz_m: [0.11, 0.0, 0.03], rpy_rad: [0.0, 0.0, 0.0], axis: [0, 1, 0]}
+  - {name: wrist_flex, xyz_m: [0.13, 0.0, 0.0], rpy_rad: [0.0, 0.0, 0.0], axis: [0, 1, 0]}
+  - {name: wrist_roll, xyz_m: [0.06, 0.0, 0.0], rpy_rad: [0.0, 0.0, 0.0], axis: [1, 0, 0]}
+tool: {xyz_m: [0.09, 0.0, 0.0], rpy_rad: [0.0, 0.0, 0.0]}

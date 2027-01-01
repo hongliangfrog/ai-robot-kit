@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "description": "三关节仿真臂的安全配置（限位比设备硬限位内缩，方案 6.4.5）",
+  "joint_limits": {
+    "lower_rad": [-3.0, -1.8, -2.4],
+    "upper_rad": [3.0, 1.8, 2.4],
+    "margin_rad": 0.1
+  },
+  "velocity_limits": {
+    "max_rad_s": [1.5, 1.5, 1.5]
+  },
+  "workspace": {
+    "chain": "sim_arm3",
+    "min_xyz_m": [-0.6, -0.6, -0.1],
+    "max_xyz_m": [0.6, 0.6, 0.7]
+  }
+}

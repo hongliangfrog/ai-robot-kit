@@ -1,0 +1,13 @@
+# 轮式单臂无硬件干跑 L4（ADR-0030）：tools/bringup.py --experiment single_arm_dryrun_nav --level 4 --dry-run --target table
+defaults:
+  - robot: wheeled_single_arm_dryrun
+
+name: single_arm_dryrun_nav
+seed: 0
+sim: false
+nav: dryrun_living_room
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.1
+  timeout_s: 30.0
+  max_action_age_s: 0.5

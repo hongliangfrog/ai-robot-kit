@@ -1,0 +1,93 @@
+# 【冻结】全屋导航 R2（docs/product/frozen.md）：保留并照常测试，不加功能，不对外宣称。
+# 全屋 → MuJoCo（系统收敛 P5，契约 I8）：场景来自 ai_3d（tools/sync_home_assets.py 同步），不再在本仓库放 .blend 拷贝。
+# 机器人只在客餐厅和走廊活动；卧室、厨房、卫生间可见但不参与碰撞（门洞检查见 assets/scenes/home/doorways.json）。
+source: ../../assets/scenes/home/scene.json
+output: ../../assets/scenes/home/home_humanoid.xml
+robot: ../../assets/robots/wheeled_humanoid/wheeled_humanoid.xml
+model_name: home_humanoid
+
+# R2 全屋导航：整套房子都参与碰撞（墙、门、家具；机器人能去客餐厅、走廊、书房、主卧、阳台，
+# 进不去的房间由门洞报告和导航地图决定，见 assets/scenes/home/doorways.json 与 configs/nav/home.yaml）
+workspace:
+  center_xy_m: [-1.0, 4.4]
+  collide_radius_m: 9.0
+  visual_radius_m: 10.0
+  min_half_extent_m: 0.01
+ground_plane: true
+# 长时间搬运（导航途中夹着物体）：椭圆摩擦锥 + impratio 10，抑制软接触的缓慢蠕滑（MuJoCo 抓取场景推荐设置）
+physics: {cone: elliptic, impratio: 10}
+drop_collections: [Ceiling, Exterior]
+# 只有小摆件（Detail）只可见；卫生间也参与碰撞（门 0.66 m 机器人过不去，但墙要挡住激光和规划）
+visual_only_collections: [Detail]
+drop_prefixes: [Chandelier_, Pendant_, Plank_Groove, Crown_, Balcony_Glass, WinN_Glass, Slider_Glass,
+                Garment, Bike_, Guitar_String, Wine, Cable_, PowerStrip_, Pen, WoodPanel_Gap, TallCab_Gap,
+                HangingStrap, Door_E_Line]
+visual_only_prefixes: [Curtain_, Art, WallClock_, Blanket_, Jacket_, FloorMat, Cushion_, Plant_Stem, Radiator_,
+                       Skirt_, Books_, Mags_, Mag_Cover, Laptop2_, Keyboard, Printer_, UpperOpen_, Backpack]
+
+# 机器人模型坐标 = 世界坐标（底盘自己带 base_x / base_y / base_yaw 关节，初始位姿写在 keyframe 中）
+robot_base:
+  pos_m: [0.0, 0.0, 0.0]
+  yaw_deg: 0
+
+# 餐桌上原有杂物移除，任务自己摆放物体
+remove_objects: [DT_Laptop, DT_Laptop_Lid, DT_Bag, DT_Box, DT_Cup, DT_Cloth, TissueBox, SnackBox, Jar_Green]
+
+objects:
+  cube:                       # 红色方块：初始在餐桌东南角
+    geom: box
+    half_extents_m: [0.015, 0.015, 0.015]
+    pos_m: [2.46, 8.42, 0.765]
+    mass_kg: 0.03
+    rgba: [0.85, 0.2, 0.2, 1]
+    friction: [1.0, 0.005, 0.0001]
+  cup:                        # 绿色杯子（圆柱）：初始在餐桌南沿、方块以西
+    geom: cylinder
+    collision: box              # 外观为圆柱，碰撞为内接方柱（见 ADR-0020）
+    half_extents_m: [0.016, 0.016, 0.03]
+    pos_m: [2.26, 8.40, 0.78]
+    mass_kg: 0.04
+    rgba: [0.2, 0.7, 0.3, 1]
+    # 扭转摩擦 0.05：圆柱只在两条母线上与指垫接触，扭转摩擦太小会在搬运时绕指垫法向转出夹爪
+    friction: [1.0, 0.05, 0.001]
+  bowl:                       # 蓝色碗：初始在一体柜台面（z 0.92）
+    geom: tray
+    half_extents_m: [0.05, 0.05, 0.02]
+    wall_m: 0.004
+    pos_m: [0.53, 7.52, 0.94]
+    mass_kg: 0.12
+    rgba: [0.2, 0.4, 0.85, 1]
+
+# 行人（动态障碍，mocap）：park_m 是不参与时的停放位置（阳台外），由评测 / 演示按轨迹驱动
+pedestrians:
+  person1: {park_m: [1.0, -1.2, 0.0], radius_m: 0.2, height_m: 1.7}
+
+# 充电桩：东墙（卧室门以北、桶装水以南的空墙），机器人停在其西侧面朝东充电
+charging_dock:
+  pos_m: [3.82, 6.65, 0.10]
+  half_extents_m: [0.06, 0.18, 0.10]
+
+cameras:
+  overview_cam:               # 俯视全景：从阳台一端斜上方看整个客餐厅
+    pos_m: [1.95, 0.4, 3.2]
+    lookat_m: [1.95, 5.2, 0.0]
+    fovy_deg: 70
+  dining_cam:
+    pos_m: [3.4, 6.6, 1.9]
+    lookat_m: [1.6, 8.3, 0.7]
+    fovy_deg: 65
+  scene_cam:
+    from_blender: Cam_A
+
+max_lights: 8
+keyframe:
+  name: home
+  # 机器人全部 qpos，按 MJCF 定义顺序：底盘 (x, y, yaw)；左臂 6 维 + 两指滑块；右臂 6 维 + 两指滑块。
+  # 机器人在客厅中部，面朝北（+Y），两臂收拢
+  arm_qpos: [1.95, 3.0, 1.5708,
+             0.0, -1.75, 1.55, 1.75, 0.0, 1.0, 0.022, 0.022,
+             0.0, -1.75, 1.55, 1.75, 0.0, 1.0, 0.022, 0.022]
+  # 执行器：底盘 3 个速度执行器（初始 0），左右臂 12 个位置执行器
+  ctrl: [0, 0, 0,
+         0.0, -1.75, 1.55, 1.75, 0.0, 1.0,
+         0.0, -1.75, 1.55, 1.75, 0.0, 1.0]

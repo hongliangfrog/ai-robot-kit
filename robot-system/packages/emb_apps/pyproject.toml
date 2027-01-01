@@ -1,0 +1,27 @@
+[project]
+name = "emb-apps"
+version = "1.3.1"
+description = "L5 应用层：命令行 emb（评测、SLAM 评测、数据质检、遥操作、录制、推理服务、自检）"
+requires-python = ">=3.10"
+dependencies = [
+  "emb-core",
+  "emb-hal",
+  "emb-safety",
+  "emb-inference",
+  "emb-mapping",
+  "emb-data",
+  "emb-policies",
+  "emb-skills",
+  "emb-task",
+  "emb-eval",
+]
+
+[project.scripts]
+emb = "emb_apps.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.25,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/emb_apps"]

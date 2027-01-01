@@ -1,0 +1,15 @@
+# 训练配置示例（模型全链路 M1）：tools/train_policy.py --spec configs/train/act_pick.yaml --out outputs/train/act_pick
+name: act_pick
+policy: act
+dataset_version: ds_2026w40               # tools/flywheel.py mine 注册的版本
+dataset_digest: ""                        # 必填：datasets/index.json 里该版本的 digest（留空会被 validate 拒绝）
+dataset_root: ${env:EMB_DATA_DIR,~/emb_data}/lerobot/living_room_v1
+dataset_repo: local/living_room_v1
+steps: 50000
+batch_size: 8                             # GTX 1060 6 GB：ACT 两路相机 fp32 约 0.6 GB / 样本
+lr: 1.0e-4
+warmup_steps: 1000
+chunk_size: 100
+seed: 0
+device: cuda
+precision: fp32                           # Pascal 无 bf16；fp16 可省显存但需验证收敛

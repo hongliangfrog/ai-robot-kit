@@ -1,0 +1,10 @@
+# LeRobot ACT 策略（未验证，见 docs/guides/verification-backlog.md）。
+type: lerobot
+policy_class: act
+pretrained_path: ${env:EMB_DATA_DIR,~/emb_data}/checkpoints/act_so101/pretrained_model
+state_keys: [main]
+image_keys: [wrist, head]
+degrees: true
+device: cuda
+horizon: 1
+dt_s: 0.0333333

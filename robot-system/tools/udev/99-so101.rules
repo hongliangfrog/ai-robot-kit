@@ -1,0 +1,12 @@
+# SO-101 主从臂与相机的固定设备名（方案 6.4.2、8.0.15）。
+# 安装：sudo cp tools/udev/99-so101.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger
+# 按实际设备修改 ATTRS{serial}：udevadm info -a -n /dev/ttyACM0 | grep serial
+# 状态：序列号为占位符，未在真机验证。
+
+# 舵机总线（Feetech 转接板，常见为 CH340 / CH9102）
+SUBSYSTEM=="tty", ATTRS{serial}=="REPLACE_FOLLOWER_SERIAL", SYMLINK+="so101_follower", MODE="0660", GROUP="dialout"
+SUBSYSTEM=="tty", ATTRS{serial}=="REPLACE_LEADER_SERIAL", SYMLINK+="so101_leader", MODE="0660", GROUP="dialout"
+
+# USB 相机（按序列号区分腕部 / 头部）
+SUBSYSTEM=="video4linux", ATTRS{serial}=="REPLACE_WRIST_CAM_SERIAL", ATTR{index}=="0", SYMLINK+="cam_wrist", MODE="0660", GROUP="video"
+SUBSYSTEM=="video4linux", ATTRS{serial}=="REPLACE_HEAD_CAM_SERIAL", ATTR{index}=="0", SYMLINK+="cam_head", MODE="0660", GROUP="video"

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "description": "仅供无硬件干跑（configs/robot/wheeled_single_arm_dryrun.yaml）：数值为硬件描述标称值再内缩，不是标定结果，禁止用于真机。",
+  "joint_limits": {
+    "lower_rad": [
+      -1.9,
+      -1.7,
+      -1.5,
+      -1.7,
+      -2.7,
+      0.05
+    ],
+    "upper_rad": [
+      1.9,
+      1.7,
+      1.5,
+      1.7,
+      2.7,
+      1.15
+    ],
+    "margin_rad": 0.1
+  },
+  "velocity_limits": {
+    "max_rad_s": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.5,
+      2.0
+    ]
+  },
+  "effort_limits": {
+    "max_abs_nm": [
+      1.765,
+      1.765,
+      1.765,
+      1.765,
+      1.765,
+      1.765
+    ],
+    "require_effort": true
+  },
+  "speed_scale": 0.5
+}

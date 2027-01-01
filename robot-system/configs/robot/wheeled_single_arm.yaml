@@ -1,0 +1,39 @@
+# 轮式单臂机器人（ADR-0029）：全向底盘 + 躯干 + 头部 RGB-D 相机 + 一条 SO-101 近似臂（装在原右臂位置）。
+# 仿真在客餐厅整层场景中（tools/build_wheeled_humanoid.py --variant single_arm → tools/build_mjcf_scene.py
+# configs/scenes/living_room_single_arm.yaml）。除臂数外与 wheeled_humanoid.yaml 相同。
+type: assembly
+hardware: wheeled_single_arm                              # configs/hardware/<名>.yaml（preflight / 标定向导核对限位）
+arms:
+  arm:
+    type: mujoco
+    model_path: ../assets/scenes/living_room/living_room_single_arm.xml
+    joint_prefix: arm_
+    joint_names: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]
+    scene:
+      objects: [cube, cup, bowl]
+      base_body: chassis
+      base_bodies: {arm: arm_base}
+      keyframe: home
+      spawn_jitter_m: 0.0
+      light_jitter: 0.15
+      friction_range: [0.8, 1.2]
+      chain: sim_so101
+      gripper: {joint: gripper, open_rad: 1.0, closed_rad: 0.0}
+cameras:
+  head:
+    type: mujoco
+    model_path: ../assets/scenes/living_room/living_room_single_arm.xml
+    camera: head_cam
+    width: 160
+    height: 120
+    with_depth: true
+base:
+  type: mujoco
+  model_path: ../assets/scenes/living_room/living_room_single_arm.xml
+  max_linear_m_s: 0.5
+  max_angular_rad_s: 1.5
+  command_timeout_s: 0.5
+  odom_noise: 0.0
+safety:
+  arm: sim_so101
+base_safety: base_humanoid

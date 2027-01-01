@@ -1,0 +1,40 @@
+# PushT + Diffusion Policy（sim-closed-loop-plan 并行线 P，方案阶段 1 验收）。
+# 需要 `uv sync --extra lerobot`（含 gym_pusht）。训练产物路径按实际修改。
+name: gym_pusht_diffusion
+seed: 0
+sim: true
+robot:
+  type: gym
+  env_id: gym_pusht/PushT-v0
+  env_kwargs: {obs_type: pixels_agent_pos, render_mode: rgb_array}
+  action_dim: 2
+  state_key: agent_pos
+  image_key: pixels
+  camera_name: top
+  fps: 10
+  safety:
+    main: pass_through      # 动作是二维目标位置，不是关节角；仅仿真允许
+policy:
+  type: lerobot
+  policy_class: diffusion
+  pretrained_path: ${env:EMB_DATA_DIR,~/emb_data}/runs/diffusion_pusht/checkpoints/last/pretrained_model
+  state_keys: [main]
+  image_keys: [top]
+  degrees: false
+  device: cuda
+  horizon: 1
+  dt_s: 0.1
+task:
+  type: gym_success
+  protocol:
+    trials_per_condition: 50
+    seed: 100000
+    shuffle: false
+    conditions:
+      - name: default
+        params: {}
+loop:
+  control_hz: 10.0          # 必须等于环境 fps
+  policy_period_s: 0.1      # 一个环境步
+  timeout_s: 30.0           # 300 步
+  max_action_age_s: 1.0

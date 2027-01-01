@@ -1,0 +1,6 @@
+# 远程策略（推理服务）。跨机器使用时走 SSH 隧道：ssh -L 7450:127.0.0.1:7450 <服务器>
+type: remote
+host: 127.0.0.1
+port: 7450
+token_env: EMB_INFERENCE_TOKEN
+timeout_s: 5.0

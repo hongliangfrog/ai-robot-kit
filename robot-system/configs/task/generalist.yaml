@@ -1,0 +1,114 @@
+# 【冻结】通用能力层（docs/product/frozen.md）：保留并照常测试，不加功能，不对外宣称。
+# 通用能力层词表与常识（ADR-0023）。说法 → 规范名；新场所 / 新物体只改这里，不改代码。
+# 类别名是开放的：打标签器（原型库 / 视觉语言模型）给出的名字只要在 categories 的值里，就能被指代。
+
+categories:
+  方块: cube
+  积木: cube
+  方的: cube
+  立方体: cube
+  cube: cube
+  block: cube
+  杯子: cup
+  水杯: cup
+  杯: cup
+  cup: cup
+  马克杯: mug
+  mug: mug
+  碗: bowl
+  碗里: bowl
+  bowl: bowl
+  瓶子: bottle
+  水瓶: bottle
+  饮料: bottle
+  瓶: bottle
+  bottle: bottle
+  盒子: box
+  小盒子: box
+  纸盒: box
+  box: box
+  球: ball
+  小球: ball
+  ball: ball
+  罐子: can
+  易拉罐: can
+  罐: can
+  can: can
+  盘子: plate
+  碟子: plate
+  plate: plate
+  篮子: basket
+  筐: basket
+  basket: basket
+
+category_zh:
+  cube: 方块
+  cup: 杯子
+  mug: 马克杯
+  bowl: 碗
+  bottle: 瓶子
+  box: 盒子
+  ball: 球
+  can: 罐子
+  plate: 盘子
+  basket: 篮子
+  object: 东西
+
+# 可以"放进去"的类别
+containers: [bowl, basket, box]
+
+# 支撑面说法（值为 world.surfaces 的 id）
+surfaces:
+  餐桌: table
+  饭桌: table
+  桌子: table
+  桌上: table
+  dining table: table
+  table: table
+  柜台: counter
+  台面: counter
+  橱柜: counter
+  厨房台面: counter
+  吧台: counter
+  counter: counter
+  书桌: desk
+  写字台: desk
+  办公桌: desk
+  desk: desk
+  电视柜: tv_stand
+  电视机柜: tv_stand
+
+# 地点说法（值为 nav places 的名字）
+places:
+  待命点: home
+  客厅: home
+  这里: home
+  我这: home
+  我这里: home
+  沙发: sofa
+  充电桩: charger
+  餐桌: table
+  柜台: counter
+  书桌: desk
+
+# 找东西时的搜索顺序（常识先验：杯子常在餐桌和柜台，积木常在书桌和电视柜……）
+likely_surfaces:
+  cup: [table, counter, desk]
+  mug: [counter, table, desk]
+  bottle: [counter, table]
+  bowl: [counter, table]
+  cube: [table, desk, tv_stand]
+  ball: [tv_stand, desk, table]
+  can: [counter, table]
+  "*": [table, counter, desk, tv_stand]
+
+# 收拾时的归位表（"收拾餐桌"：每类东西放回哪里；"container:<类别>" = 放进该类容器）
+home_of:
+  cup: counter
+  mug: counter
+  bottle: counter
+  can: counter
+  plate: counter
+  cube: container:bowl
+  ball: container:bowl
+  "*": counter

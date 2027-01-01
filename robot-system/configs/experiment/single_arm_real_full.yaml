@@ -1,0 +1,15 @@
+# 轮式单臂（ADR-0029）真机上机第 3 档（全部功能）。见 configs/nav/home_real_full.yaml
+defaults:
+  - robot: wheeled_single_arm_real
+
+name: single_arm_real_full
+seed: 0
+sim: false
+nav: home_real_full
+calibration_files:
+  - wheeled_single_arm_extrinsics.yaml
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.1
+  timeout_s: 30.0
+  max_action_age_s: 0.5

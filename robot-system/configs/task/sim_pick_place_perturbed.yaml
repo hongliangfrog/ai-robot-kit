@@ -1,0 +1,26 @@
+# 失败注入与恢复（S5，Q3）：执行中途移动物体 / 强制掉落，检测抓取失败并重试。
+type: recovering
+max_attempts: 3
+object: cube
+detector: {lift_m: 0.03, closed_for_s: 0.6}
+inner:
+  type: sim_pick_place
+  arm: main
+  object: cube
+  target: bowl
+  initial_q_rad: [0.0, -0.6, 1.2, 0.9, 0.0, 1.0]
+protocol:
+  trials_per_condition: 20
+  seed: 0
+  shuffle: true
+  conditions:
+    - name: no_perturbation
+      params: {object_xy_m: [0.22, 0.0], perturbations: []}
+    - name: object_moved
+      params:
+        object_xy_m: [0.22, 0.0]
+        perturbations: [{kind: move_object, at_s: 1.0, object: cube, offset_m: [0.04, 0.02]}]
+    - name: grasp_slip
+      params:
+        object_xy_m: [0.22, 0.0]
+        perturbations: [{kind: drop_object, at_s: 3.5, object: cube}]

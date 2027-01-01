@@ -1,0 +1,33 @@
+# SO-101 MuJoCo 物理场景（S1）。需要 `uv sync --extra mujoco` 和 assets/scenes/ 下的 MJCF。
+# 状态：未验证。关节 / 执行器 / 物体 / 相机名称必须与 MJCF 一致（ADR-0017）。
+type: assembly
+arms:
+  main:
+    type: mujoco
+    model_path: ../assets/scenes/tabletop_pick_place.xml
+    joint_names: [shoulder_pan, shoulder_lift, elbow_flex, wrist_flex, wrist_roll, gripper]
+    scene:
+      objects: [cube, bowl]
+      base_body: base
+      keyframe: home
+      spawn_jitter_m: 0.0
+      light_jitter: 0.2
+      friction_range: [0.6, 1.2]
+      chain: sim_so101                                       # 专家用的运动学链（与 MJCF 保持一致）
+      gripper: {joint: gripper, open_rad: 1.0, closed_rad: 0.0}
+cameras:
+  wrist:
+    type: mujoco
+    model_path: ../assets/scenes/tabletop_pick_place.xml
+    camera: wrist_cam
+    width: 224
+    height: 224
+  head:
+    type: mujoco
+    model_path: ../assets/scenes/tabletop_pick_place.xml
+    camera: head_cam
+    width: 224
+    height: 224
+    with_depth: true
+safety:
+  main: sim_so101

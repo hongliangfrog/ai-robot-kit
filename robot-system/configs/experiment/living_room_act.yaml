@@ -1,0 +1,22 @@
+# 客餐厅 MuJoCo 场景 + ACT 学习策略的闭环评测（learning-deploy-plan B6）。
+# 与 living_room_expert_v2 同一机器人、同一任务协议（v2），只换策略，结果可直接与脚本专家对比。
+# 需要训练环境：$EMB_TRAIN_PY tools/emb.py eval -e living_room_act
+#
+# 执行方式：每 1 s（30 个控制周期）推理一次，执行新动作块的前 30 步（动作块共 100 步、3.3 s）。
+# 消融：loop.policy_period_s=3.3333（整块执行完再推理，LeRobot 默认）；
+#       loop.policy_period_s=0.0333333 loop.executor_mode=ensemble（每步推理 + 时间集成，ACT 论文做法）。
+defaults:
+  - robot: living_room_so101
+  - policy: act_living_room
+  - task: living_room_pick_place_v2
+
+name: living_room_act
+seed: 0
+sim: true
+loop:
+  control_hz: 30.0
+  policy_period_s: 1.0
+  executor_mode: latest
+  ensemble_k: 0.01
+  timeout_s: 20.0
+  max_action_age_s: 0.5

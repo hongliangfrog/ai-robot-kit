@@ -1,0 +1,40 @@
+# 机器人常驻服务（ADR-0022）。安装：deploy/install_robot.sh
+#   systemctl status emb-robot · journalctl -u emb-robot -f
+[Unit]
+Description=Embodied robot service (state machine + task queue + operator API)
+After=network-online.target
+Wants=network-online.target
+# 设备（udev 规则建立的软链接）就绪后再启动
+After=dev-robot_base.device dev-rplidar.device dev-so101_left.device dev-so101_right.device
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=robot
+Group=robot
+SupplementaryGroups=dialout video plugdev
+WorkingDirectory=/opt/embodied-robot
+EnvironmentFile=/etc/emb-robot/env
+ExecStart=/opt/embodied-robot/.venv/bin/emb serve-robot --experiment ${EMB_EXPERIMENT} --host ${EMB_HOST} --port ${EMB_PORT}
+# SIGTERM：服务先急停再断开设备（cmd_serve_robot 中处理）
+KillSignal=SIGTERM
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=5
+# 控制循环需要稳定调度
+Nice=-5
+CPUSchedulingPolicy=other
+# 最小权限
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/emb-robot /var/log/emb-robot
+PrivateTmp=true
+DeviceAllow=char-ttyACM rw
+DeviceAllow=char-ttyUSB rw
+DeviceAllow=char-usb_device rw
+DeviceAllow=char-video4linux rw
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,28 @@
+# 真机上机第 1 档：bringup（docs/history/integration-readiness-todo.md P1-3；手册 docs/bringup-real.md 阶段 ②~④）
+#
+# 只开底盘安全链 + 速度平滑器 + 碰撞监控；所有新算法关闭（局部控制器、路径检查、SSM 之外的感知、TOPP）。
+# 目的：确认底盘 / 激光 / 定位 / 急停这条链在真机上可靠，变量最少。
+#   emb serve-robot --experiment humanoid_real_bringup
+extends: home_real
+schema_version: 2
+
+awareness: {people: true, terrain: false}      # 地面相机外参未标定前不开 terrain
+ssm: {min_valid_ratio: 0.3}                    # 迭代 v7：激光静默失效时 SSM 按最保守倍率
+nav_quality: {smooth: true, recovery: false}   # 恢复行为会原地转 / 后退，先不让它自主动作
+velocity_smoother:
+  max_accel: [0.3, 0.3, 1.0]                   # 比仿真保守
+  max_decel: [-0.6, -0.6, -1.5]
+  feedback: open_loop
+collision_monitor:
+  # 室内有墙：一圈扫描里有效回波少于 30% 基本就是激光失效（停转 / 遮挡），停车（E-DEV-002）
+  min_valid_ratio: 0.3
+  # ADR-0030（干跑 L4 发现）：原来的停车框伸到底盘前方 0.45 m，操作类地点（底盘离台面约 0.30 m，停靠后手臂才够得着）
+  # 永远到不了——离台面 0.45 m 处就被零速。改成 Nav2 推荐的组合：小停车框（外廓 0.25 m + 4 cm）兜底，
+  # approach 按当前指令前向仿真外形、按碰撞时间降速，0.9 m 内先降到 40%。
+  # 停车距离核算：降速后 ≤ 0.10 m/s，减速度 0.6 m/s²（velocity_smoother.max_decel），制动 0.8 cm + 100 ms 延迟 1 cm < 4 cm。
+  polygons:
+    - {name: stop, action: stop, box: [0.0, 0.29, -0.27, 0.27]}
+    - {name: approach, action: approach, points: [[0.24, 0.099], [0.099, 0.24], [-0.099, 0.24], [-0.24, 0.099], [-0.24, -0.099], [-0.099, -0.24], [0.099, -0.24], [0.24, -0.099]], time_before_collision: 1.2}
+    - {name: slow, action: slowdown, box: [0.0, 0.9, -0.4, 0.4], slowdown_ratio: 0.4}
+docking: {v_marker: false}                     # 充电桩标识到位后在 nav 档打开
+manipulation: {arm_timing: min_jerk, trajopt: false}

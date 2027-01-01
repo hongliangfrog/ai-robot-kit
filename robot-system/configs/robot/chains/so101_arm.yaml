@@ -1,0 +1,17 @@
+# SO-101 前 5 个关节（不含夹爪）的运动学链：由官方 URDF 精确换算到本项目约定（ADR-0029）。
+# 由 tools/so101_chain_from_urdf.py 生成，不要手工修改。
+# 来源：assets/robots/so101/official/so101_new_calib.urdf（sha256 3a65d2d35e68a8d2…，TheRobotStudio/SO-ARM100，Apache-2.0）
+# 约定：零位 = 整条臂水平伸向正前方（与仿真 sim_so101 相同）；q_官方 = s·q + o，
+#   s = [-1.0, 1.0, 1.0, 1.0, -1.0]，o = [0.0, 62.07, -62.07, 0.0, 0.0]°。
+# 与旧的近似链相比多了：肩俯仰轴前移 3.04 cm、手臂平面侧移 −1.83 cm（腕部回到中线）、TCP 下移 0.79 cm。
+# 注意：安全配置中 workspace 过滤器的维度等于关节数，SO-101 的 6 维（含夹爪）需要用本链前 5 维。
+name: so101_arm
+base_frame: base
+tip_frame: gripper_tcp
+joints:
+  - {name: shoulder_pan, xyz_m: [0.0, 0.0, 0.0624], rpy_rad: [3.14159, 0.0, -3.14159], axis: [0.0, 0.0, -1.0]}
+  - {name: shoulder_lift, xyz_m: [-0.030399, -0.018278, -0.0542], rpy_rad: [1.570793, -1.570793, 3.141593], axis: [0.0, 0.0, 1.0]}
+  - {name: elbow_flex, xyz_m: [-0.027986, -0.112573, 0.0], rpy_rad: [0.0, 0.0, 2.654147], axis: [0.0, 0.0, 1.0]}
+  - {name: wrist_flex, xyz_m: [-0.058589, 0.121624, 0.0], rpy_rad: [0.0, 0.0, -2.654147], axis: [0.0, 0.0, 1.0]}
+  - {name: wrist_roll, xyz_m: [0.0, -0.0611, 0.0181], rpy_rad: [1.5708, 0.04868, 3.14159], axis: [0.0, 0.0, -1.0]}
+tool: {xyz_m: [-0.0079, -0.000218, -0.098127], rpy_rad: [3.141593, 3e-06, 3.141593]}

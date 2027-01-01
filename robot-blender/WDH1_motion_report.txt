@@ -1,0 +1,104 @@
+WDH-1 动作演示动态干涉报告（取货架 1–140 帧，搬箱子 150–280 帧）
+采样间隔 6 帧，累计干涉 60 对
+
+帧    1: 干涉 0 对
+帧    7: 干涉 0 对
+帧   13: 干涉 0 对
+帧   19: 干涉 0 对
+帧   25: 干涉 0 对
+帧   31: 干涉 0 对
+帧   37: 干涉 0 对
+帧   43: 干涉 0 对
+帧   49: 干涉 0 对
+帧   55: 干涉 0 对
+帧   61: 干涉 4 对
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (45 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (45 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (41 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (41 面片对)
+帧   67: 干涉 8 对
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (72 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (72 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (71 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (71 面片对)
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (41 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_shell  (41 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (39 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_shell  (39 面片对)
+帧   73: 干涉 12 对
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (87 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (87 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (85 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (85 面片对)
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (56 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_shell  (56 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (52 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_shell  (52 面片对)
+    arm_L_hand_finger1_j2_link/arm_L_hand_finger1_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (43 面片对)
+    arm_L_hand_finger2_j2_link/arm_L_hand_finger2_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (43 面片对)
+帧   79: 干涉 12 对
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (79 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (79 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (77 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (77 面片对)
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (58 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_shell  (58 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (56 面片对)
+    arm_L_hand_finger1_j2_link/arm_L_hand_finger1_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (56 面片对)
+    arm_L_hand_finger2_j2_link/arm_L_hand_finger2_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (56 面片对)
+    arm_R_hand_finger1_j2_link/arm_R_hand_finger1_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (56 面片对)
+帧   85: 干涉 12 对
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (83 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (83 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (81 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (81 面片对)
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (56 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_shell  (56 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (52 面片对)
+    arm_L_hand_finger2_j2_link/arm_L_hand_finger2_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (52 面片对)
+    arm_R_hand_finger1_j2_link/arm_R_hand_finger1_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (52 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_shell  (52 面片对)
+帧   91: 干涉 8 对
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (78 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (77 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (77 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (76 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (47 面片对)
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_shell  (47 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_shell  (47 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_shell  (47 面片对)
+帧   97: 干涉 4 对
+    arm_L_hand_finger3_j2_link/arm_L_hand_finger3_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (27 面片对)
+    arm_R_hand_finger0_j2_link/arm_R_hand_finger0_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (27 面片对)
+    arm_L_hand_finger0_j2_link/arm_L_hand_finger0_tip_pad <-> arm_L_J7_wrist_roll_link/arm_L_hand_palm_pad  (25 面片对)
+    arm_R_hand_finger3_j2_link/arm_R_hand_finger3_tip_pad <-> arm_R_J7_wrist_roll_link/arm_R_hand_palm_pad  (25 面片对)
+帧  103: 干涉 0 对
+帧  109: 干涉 0 对
+帧  115: 干涉 0 对
+帧  121: 干涉 0 对
+帧  127: 干涉 0 对
+帧  133: 干涉 0 对
+帧  139: 干涉 0 对
+帧  145: 干涉 0 对
+帧  151: 干涉 0 对
+帧  157: 干涉 0 对
+帧  163: 干涉 0 对
+帧  169: 干涉 0 对
+帧  175: 干涉 0 对
+帧  181: 干涉 0 对
+帧  187: 干涉 0 对
+帧  193: 干涉 0 对
+帧  199: 干涉 0 对
+帧  205: 干涉 0 对
+帧  211: 干涉 0 对
+帧  217: 干涉 0 对
+帧  223: 干涉 0 对
+帧  229: 干涉 0 对
+帧  235: 干涉 0 对
+帧  241: 干涉 0 对
+帧  247: 干涉 0 对
+帧  253: 干涉 0 对
+帧  259: 干涉 0 对
+帧  265: 干涉 0 对
+帧  271: 干涉 0 对
+帧  277: 干涉 0 对

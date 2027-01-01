@@ -1,0 +1,14 @@
+# 失败注入与恢复（S5）：运动学场景 + 脚本专家 + 扰动 + 抓取失败检测与重试。
+defaults:
+  - robot: sim_so101_kinematic
+  - policy: expert_pick_place
+  - task: sim_pick_place_perturbed
+
+name: sim_pick_place_recovery
+seed: 0
+sim: true
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.1
+  timeout_s: 20.0
+  max_action_age_s: 0.5

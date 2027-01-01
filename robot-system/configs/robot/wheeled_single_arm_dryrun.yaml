@@ -1,0 +1,85 @@
+# 轮式单臂机器人——无硬件干跑（ADR-0029）：与 wheeled_single_arm_real.yaml 逐项相同，只有以下差别：
+#   设备类型换成 emb_hal.fakes 的假传输层（驱动代码仍是真机那一份）；标定值用硬件描述的标称值（只在本文件，
+#   绝不能拷到真机配置）；安全配置 so101_single_arm_dryrun。用法见 docs/guides/wheeled-single-arm-bringup.md §2。
+# 以下为真机配置原注释：
+#与仿真 wheeled_single_arm.yaml 使用同一套智能体代码，只有设备不同。
+#
+# 硬件（docs/hardware/wheeled_single_arm_spec.md，由 configs/hardware/wheeled_single_arm.yaml 生成）：
+#   一条 SO-101 从臂（Feetech STS3215 × 6，装在底盘系 (0.10, −0.16, 0.84)）· 串口下位机底盘（firmware/base_mcu，
+#   差速或三轮全向）· RPLIDAR 2D 激光 · RealSense D435i 头部 RGB-D · 6S 锂电（下位机上报电压）· 硬件急停切断执行器电源
+#
+# 上机前必须完成（tools/calibrate_so101.py check 与 emb self-check 会检查，缺一项就拒绝上电）：
+#   1. udev 规则：tools/udev/99-wheeled-single-arm.rules → /dev/so101_arm、/dev/robot_base、/dev/rplidar
+#   2. 舵机标定（LeRobot 中位 / 行程）：tools/calibrate_so101.py motors
+#   3. 零位标定（LeRobot 角度 → URDF 弧度）：tools/calibrate_so101.py zero --write
+#   4. 关节限位：tools/calibrate_so101.py limits --write（同时写 configs/safety/so101_single_arm.json）
+#   5. 力矩换算：tools/calibrate_so101.py effort --servo 12v --write
+#   6. 外参：tools/calibrate_robot.py camera-extrinsics / arm-extrinsics --arm arm / write --require arm,head_cam
+#      → configs/calib/wheeled_single_arm_extrinsics.yaml（未标定前平台按 URDF 标称值，自检报缺项）
+#   7. 建图：emb map → configs/maps/<场所>.yaml，并在 configs/nav/home_real*.yaml 填地点
+# 清单与每步通过标准：docs/guides/wheeled-single-arm-bringup.md
+type: assembly
+hardware: wheeled_single_arm                              # configs/hardware/<名>.yaml（preflight / 标定向导核对限位）
+arms:
+  arm:
+    type: fake_so101
+    port: /dev/so101_arm
+    role: follower
+    device_id: so101_arm
+    calibration_dir: null                                 # null = LeRobot 默认（$HF_LEROBOT_CALIBRATION/robots/so_follower）
+    lower_rad: [-1.95, -1.75, -1.55, -1.75, -2.75, 0.0]   # 干跑：硬件描述限位内缩 0.1（标称值）
+    upper_rad: [1.95, 1.75, 1.55, 1.75, 2.75, 1.2]
+    joint_signs: [1, 1, 1, 1, 1, 1]                       # 干跑：标称值
+    joint_offsets_rad: [0, 0, 0, 0, 0, 0]
+    require_zero_calibration: true
+    gripper_range_rad: [0.0, 1.2]                         # LeRobot 夹爪 0 ~ 100 → 闭合 0 ~ 张开 1.2 rad（硬件描述 gripper.limit）
+    max_relative_target_deg: 10.0                         # LeRobot 单步增量上限（设备层最后一道；安全链限速在前）
+    load_to_nm: 2.942                                     # 干跑：STS3215 12 V 厂家标称
+    max_temperature_c: 60.0
+    min_voltage_v: 6.0                                    # 7.4 V 版舵机；12 V 版改为 10.0
+    max_current_ma: 1500.0
+    chain: so101_arm                                      # configs/robot/chains/so101_arm.yaml（按官方 URDF 核对）
+    gripper: {joint: gripper, open_rad: 1.0, closed_rad: 0.0}
+cameras:
+  head:
+    type: fake_rgbd
+    serial: ""                                            # 多台 RealSense 时填序列号
+    width: 640
+    height: 480
+    fps: 30
+    with_depth: true
+    filters: true
+    max_depth_m: 3.0
+base:
+  type: fake_serial_base
+  port: /dev/robot_base
+  baudrate: 115200
+  holonomic: true                                         # 硬件描述 base.kind = omni3（下位机编译 -DBASE_KIN_OMNI3）；差速底盘改为 false
+  max_linear_m_s: 0.4
+  max_angular_rad_s: 1.2
+  command_timeout_s: 0.5
+  stale_timeout_s: 0.3
+lidar:
+  type: fake_rplidar
+  map: maps/dryrun_living_room_lidar.yaml                 # 干跑：假激光在激光平面的障碍图上光线求交（tools/make_dryrun_map.py）
+  start_pose: [1.95, 3.0, 1.5708]                           # 干跑：开机时机器人在地图中的真实位姿（= living_room 的 home）
+  port: /dev/rplidar
+  num_beams: 360
+  mount_xy_m: [0.0, 0.0]                                  # 硬件描述 base.lidar（标定后更新）
+  mount_yaw_rad: 0.0
+  direction: -1                                           # RPLIDAR 角度顺时针为正
+  min_range_m: 0.15
+  max_range_m: 8.0
+  mask_deg: [[150, 210]]                                  # 后方躯干遮挡（按实物修改）
+battery:
+  type: base_reported
+  v_full: 25.2
+  v_empty: 21.0
+safety:
+  arm: so101_single_arm_dryrun
+base_safety: base_humanoid_real
+# 外参：先按整机 URDF 的标称安装位姿，标定文件存在时逐帧覆盖（emb_apps.platform.real_platform）
+urdf:
+  file: ../assets/robots/wheeled_single_arm/wheeled_single_arm.urdf
+  base_link: base_link
+  frames: {arm: arm_base, head_cam: head_cam_optical}

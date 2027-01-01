@@ -1,0 +1,9 @@
+Copyright (c) 2026 The embodied-robot authors. All rights reserved.
+
+This repository is currently private. No license is granted to use, copy,
+modify, or distribute this software until an open-source license is chosen.
+
+Before publishing, pick a license and record the decision in docs/adr/.
+Note: several optional third-party components (ORB-SLAM3, VINS-Fusion,
+OpenVINS) are GPL-3.0 and are only ever run as separate processes, never
+linked into this codebase (see docs/plan.md section 0.6.2).

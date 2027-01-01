@@ -1,0 +1,15 @@
+# 仿真评测基线：三关节仿真臂 + 确定性到达策略 + 到达任务。CI 中运行。
+defaults:
+  - robot: sim_arm3
+  - policy: scripted_reach
+  - task: sim_reach
+
+name: sim_reach_scripted
+seed: 0
+sim: true
+loop:
+  control_hz: 30.0
+  policy_period_s: 0.2
+  timeout_s: 8.0
+  executor_mode: latest
+  max_action_age_s: 0.5

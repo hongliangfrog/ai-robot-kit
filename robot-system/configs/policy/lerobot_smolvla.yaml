@@ -1,0 +1,11 @@
+# LeRobot SmolVLA 策略（语言条件，未验证）。
+type: lerobot
+policy_class: smolvla
+pretrained_path: ${env:EMB_DATA_DIR,~/emb_data}/checkpoints/smolvla_so101/pretrained_model
+state_keys: [main]
+image_keys: [wrist, head]
+task: "pick up the cube and place it in the bowl"
+degrees: true
+device: cuda
+horizon: 1
+dt_s: 0.0333333

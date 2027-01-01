@@ -1,0 +1,64 @@
+// 推理协议 v1 的等价 protobuf 描述（ADR-0007）。
+//
+// v1 的线上格式是自定义帧（emb_inference.protocol），不是 protobuf；本文件只作为：
+//   1. 语言无关的协议文档（字段、语义、单位）；
+//   2. 以后升级到 gRPC（v2）时的起点。
+// 修改 emb_inference 的消息字段时必须同步本文件。
+syntax = "proto3";
+
+package emb.inference.v1;
+
+message Array {
+  string name = 1;              // 如 "joints/main/position_rad"、"images/wrist/color"
+  string dtype = 2;             // 白名单：uint8 / float32 / float64 / int64（小端，C 顺序）
+  repeated int64 shape = 3;
+  bytes data = 4;
+}
+
+message Hello {
+  uint32 version = 1;           // 必须等于 1
+  string token = 2;             // 共享令牌（hmac.compare_digest 比较）；没有 TLS，跨网络走 SSH 隧道
+}
+
+message PolicySpec {
+  repeated string action_names = 1;   // "<臂>/<关节>"
+  repeated string image_keys = 2;
+  repeated string feature_keys = 3;
+  uint32 horizon = 4;
+  double dt_s = 5;
+}
+
+message HelloOk {
+  uint32 version = 1;
+  PolicySpec spec = 2;
+}
+
+message ActRequest {
+  double stamp_s = 1;                         // 单调时钟秒
+  map<string, JointNames> joint_names = 2;    // 臂 → 关节名
+  map<string, double> image_stamps = 3;       // 相机 → 帧时间戳
+  repeated Array arrays = 4;                  // joints/* images/* features/*
+}
+
+message JointNames {
+  repeated string names = 1;
+}
+
+message ActionChunk {
+  double stamp_s = 1;
+  double dt_s = 2;
+  repeated string names = 3;
+  Array positions_rad = 4;      // (horizon, dim) float64
+  double infer_s = 5;           // 服务端推理耗时（真实时间）
+}
+
+message Error {
+  string reason = 1;
+}
+
+// v2（gRPC）草案
+service PolicyService {
+  rpc Handshake(Hello) returns (HelloOk);
+  rpc Reset(Hello) returns (HelloOk);
+  rpc Act(ActRequest) returns (ActionChunk);
+}

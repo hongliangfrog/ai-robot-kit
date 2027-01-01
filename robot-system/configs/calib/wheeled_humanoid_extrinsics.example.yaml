@@ -1,0 +1,16 @@
+# 外参示例（ADR-0022）：底盘坐标系（x 前、y 左、z 上，原点在底盘中心地面）→ 各帧。
+# 数值取自仿真模型（tools/build_wheeled_humanoid.py），**实物必须标定**：
+#   tools/calibrate.py extrinsics --experiment humanoid_real --out configs/calib/wheeled_humanoid_extrinsics.yaml
+# 复制为 wheeled_humanoid_extrinsics.yaml 后仅可用于空载联调（不得直接用于抓取）。
+schema_version: 1
+frames:
+  left:     {xyz_m: [0.10, 0.16, 0.84], rpy_rad: [0.0, 0.0, 0.0]}
+  right:    {xyz_m: [0.10, -0.16, 0.84], rpy_rad: [0.0, 0.0, 0.0]}
+  # 相机光学系：x 右、y 下、z 前；头部相机下俯 35°
+  head_cam:
+    matrix:
+      - [0.0, -0.5735764, 0.8191520, 0.07]
+      - [-1.0, 0.0, 0.0, 0.0]
+      - [0.0, -0.8191520, -0.5735764, 1.11]
+      - [0.0, 0.0, 0.0, 1.0]
+calibration: {method: from_cad, date: null, note: "示例值，未标定"}
