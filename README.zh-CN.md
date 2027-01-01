@@ -23,16 +23,16 @@
 
 <table align="center">
   <tr>
-    <td align="center"><img src="robot-blender/WDH1_render.png" width="420" alt="WDH1 轮式人形机器人渲染图" /></td>
-    <td align="center"><img src="robot-blender/WDH1_view_section.png" width="420" alt="WDH1 内部剖面图" /></td>
+    <td align="center"><img src="docs/assets/WDH1_render.png" width="420" alt="WDH1 轮式人形机器人渲染图" /></td>
+    <td align="center"><img src="docs/assets/WDH1_view_section.png" width="420" alt="WDH1 内部剖面图" /></td>
   </tr>
   <tr>
     <td align="center"><sub><b>WDH1 轮式人形机器人</b><br/>半透明外壳展示关节模组、悬挂与电控布局</sub></td>
     <td align="center"><sub><b>内部剖面结构</b><br/>线束走向、电池仓、升降导轨与减震弹簧</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="robot-blender/WDH1_view_front.png" width="420" alt="WDH1 正视图" /></td>
-    <td align="center"><img src="robot-blender/WDH1_view_side.png" width="420" alt="WDH1 侧视图" /></td>
+    <td align="center"><img src="docs/assets/WDH1_view_front.png" width="420" alt="WDH1 正视图" /></td>
+    <td align="center"><img src="docs/assets/WDH1_view_side.png" width="420" alt="WDH1 侧视图" /></td>
   </tr>
   <tr>
     <td align="center"><sub><b>正交前视图</b><br/>对称双臂、胸屏与激光雷达底盘</sub></td>
