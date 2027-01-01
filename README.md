@@ -21,11 +21,19 @@ Consolidating `robot-system` · `robot-blender` · `robot-body` into one clean r
 <table align="center">
   <tr>
     <td align="center"><img src="robot-blender/WDH1_render.png" width="420" alt="WDH1 Wheeled Humanoid Render" /></td>
-    <td align="center"><img src="robot-blender/WDH1_view_front.png" width="420" alt="WDH1 Front View" /></td>
+    <td align="center"><img src="robot-blender/WDH1_view_section.png" width="420" alt="WDH1 Internal Cross-Section" /></td>
   </tr>
   <tr>
     <td align="center"><sub><b>WDH1 Wheeled Humanoid</b><br/>Translucent shell showing actuators, springs &amp; electronics</sub></td>
-    <td align="center"><sub><b>Orthographic Views &amp; URDF</b><br/>Includes front/side/top/section renders, GLB &amp; BOM</sub></td>
+    <td align="center"><sub><b>Internal Cross-Section</b><br/>Wiring harness, battery pack, linear rail &amp; suspension</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="robot-blender/WDH1_view_front.png" width="420" alt="WDH1 Front View" /></td>
+    <td align="center"><img src="robot-blender/WDH1_view_side.png" width="420" alt="WDH1 Side View" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Front Orthographic View</b><br/>Symmetric dual arms, chest display &amp; LiDAR base</sub></td>
+    <td align="center"><sub><b>Side Orthographic View</b><br/>Full height profile, reach envelope &amp; wheel base</sub></td>
   </tr>
 </table>
 
